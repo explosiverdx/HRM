@@ -1,0 +1,52 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: hrms_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: deepak
+      POSTGRES_DB: hrm
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  server:
+    build: ./server
+    container_name: hrms_server
+    restart: always
+    depends_on:
+      - postgres
+    ports:
+      - "5001:5001"
+    environment:
+      PORT: 5001
+      DATABASE_URL: postgresql://postgres:deepak@postgres:5432/hrm
+      JWT_SECRET: change_this_super_secret_key
+      JWT_EXPIRES_IN: 7d
+      CLIENT_URL: http://localhost:5173
+      ADMIN_NAME: System Admin
+      ADMIN_EMAIL: admin@hrms.com
+      ADMIN_PASSWORD: Admin@12345
+    volumes:
+      - ./server:/app
+      - /app/node_modules
+
+  client:
+    build: ./client
+    container_name: hrms_client
+    restart: always
+    depends_on:
+      - server
+    ports:
+      - "5173:5173"
+    environment:
+      CHOKIDAR_USEPOLLING: "true"
+      WATCHPACK_POLLING: "true"
+    volumes:
+      - ./client:/app
+      - /app/node_modules
+
+volumes:
+  postgres_data:

@@ -1,0 +1,5035 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("employee")
+  status    String   @default("active")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  timesheets Timesheet[]
+  userRoles UserRole[]
+  accessLogs AccessLog[]
+  accessStatus UserAccessStatus?
+}
+
+model Department {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String?
+  status      String   @default("active")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  employees Employee[]
+}
+
+model Employee {
+  id           Int      @id @default(autoincrement())
+  employeeId   String   @unique
+  firstName    String
+  lastName     String
+  email        String   @unique
+  phone        String
+  departmentId Int
+  designation  String
+  joiningDate  DateTime
+  salary       Float
+  status       String   @default("active")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  department  Department @relation(fields: [departmentId], references: [id])
+  attendance  Attendance[]
+  leaves      Leave[]
+  payrolls    Payroll[]
+  salarySlips SalarySlip[]
+  payslips Payslip[]
+  payrollReports PayrollReport[]
+  salaryStructures SalaryStructure[]
+  salarySlipDownloads SalarySlipDownloadLog[]
+  salarySlipNotifications SalarySlipNotification[]
+  performances EmployeePerformance[]
+  kpis KPI[]
+  notifications Notification[]
+  notificationRecipients NotificationRecipient[]
+  notificationPreferences NotificationPreference[]
+  timesheets  Timesheet[]
+  location    EmployeeLocation?
+  locationHistory EmployeeLocationHistory[]
+  attendanceLocations AttendanceLocation[]
+  attendanceRecords AttendanceRecord[]
+  attendanceCorrections AttendanceCorrection[]
+  attendanceBreaks AttendanceBreak[]
+  attendanceDevices AttendanceDevice[]
+  attendanceApprovals AttendanceApproval[]
+  attendanceHistory AttendanceHistory[]
+  attendanceNotifications AttendanceNotification[]
+  gpsVerifications GPSVerification[]
+  gpsLogs GPSLog[]
+  gpsOverrides GPSOverride[]
+  gpsHistory GPSHistory[]
+  gpsNotifications GPSNotification[]
+  profile     EmployeeProfile?
+  profileUpdateRequests ProfileUpdateRequest[]
+  profileUpdateHistory ProfileUpdateHistory[]
+}
+
+model EmployeeProfile {
+  id               Int      @id @default(autoincrement())
+  employeeId        Int      @unique
+  photoUrl          String   @default("")
+  grade             String   @default("")
+  employmentType    String   @default("Full Time")
+  probationStatus   String   @default("Confirmed")
+  confirmationDate  DateTime?
+  workLocation      String   @default("Head Office")
+  shift             String   @default("General")
+  reportingManager  String   @default("")
+  hrManager         String   @default("")
+  completionPercent Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  employee     Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  personalInfo EmployeePersonalInfo?
+  addresses    EmployeeAddress[]
+  bankDetail   EmployeeBankDetail?
+  documents    EmployeeDocument[]
+  education    EmployeeEducation[]
+  experience   EmployeeExperience[]
+  family       EmployeeFamily[]
+  skills       EmployeeSkill[]
+  requests     ProfileUpdateRequest[]
+  history      ProfileUpdateHistory[]
+}
+
+model EmployeePersonalInfo {
+  id                    Int      @id @default(autoincrement())
+  profileId             Int      @unique
+  fullName              String
+  dateOfBirth           DateTime?
+  gender                String   @default("")
+  bloodGroup            String   @default("")
+  maritalStatus         String   @default("")
+  nationality           String   @default("")
+  personalEmail         String   @default("")
+  mobileNumber          String   @default("")
+  alternateMobileNumber String   @default("")
+  emergencyContactName  String   @default("")
+  emergencyRelationship String   @default("")
+  emergencyContactNumber String  @default("")
+  emergencyAddress      String   @default("")
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  profile EmployeeProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
+
+model EmployeeAddress {
+  id               Int      @id @default(autoincrement())
+  profileId        Int
+  type             String
+  addressLine      String   @default("")
+  city             String   @default("")
+  state            String   @default("")
+  country          String   @default("")
+  pinCode          String   @default("")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  profile EmployeeProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, type])
+}
+
+model EmployeeBankDetail {
+  id                Int      @id @default(autoincrement())
+  profileId         Int      @unique
+  bankName          String   @default("")
+  accountHolderName String   @default("")
+  accountNumber     String   @default("")
+  ifscCode          String   @default("")
+  branchName        String   @default("")
+  upiId             String   @default("")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  profile EmployeeProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
+
+model EmployeeEducation {
+  id                Int      @id @default(autoincrement())
+  profileId         Int
+  qualification     String
+  universityBoard   String   @default("")
+  passingYear       String   @default("")
+  percentageCgpa    String   @default("")
+  certificateUpload String   @default("")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  profile EmployeeProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
+
+model EmployeeExperience {
+  id                  Int      @id @default(autoincrement())
+  profileId           Int
+  previousCompany     String
+  previousDesignation String   @default("")
+  experienceDuration  String   @default("")
+  previousSalary      String   @default("")
+  relievingLetter     String   @default("")
+  experienceLetter    String   @default("")
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  profile EmployeeProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
+
+model EmployeeFamily {
+  id              Int      @id @default(autoincrement())
+  profileId       Int
+  fatherName      String   @default("")
+  motherName      String   @default("")
+  spouseName      String   @default("")
+  childrenDetails String   @default("")
+  dependents      String   @default("")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  profile EmployeeProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
+
+model EmployeeSkill {
+  id              Int      @id @default(autoincrement())
+  profileId       Int
+  technicalSkills String   @default("")
+  softSkills      String   @default("")
+  languagesKnown  String   @default("")
+  certifications  String   @default("")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  profile EmployeeProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
+
+model ProfileUpdateRequest {
+  id              Int      @id @default(autoincrement())
+  requestNumber   String   @unique
+  employeeId      Int
+  profileId       Int
+  section         String
+  status          String   @default("Manager Review")
+  workflowStage   String   @default("Employee Submit")
+  beforeData      Json
+  afterData       Json
+  submittedBy     String
+  managerReviewer String   @default("")
+  hrVerifier      String   @default("")
+  rejectionReason String   @default("")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  profile  EmployeeProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
+
+model ProfileUpdateHistory {
+  id          Int      @id @default(autoincrement())
+  employeeId  Int
+  profileId   Int
+  action      String
+  actor       String
+  section     String   @default("")
+  beforeData  Json?
+  afterData   Json?
+  notes       String   @default("")
+  ipAddress   String   @default("")
+  createdAt   DateTime @default(now())
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  profile  EmployeeProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
+
+model Attendance {
+  id         Int      @id @default(autoincrement())
+  employeeId Int
+  date       DateTime
+  status     String
+  checkIn    String   @default("")
+  checkOut   String   @default("")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  employee Employee @relation(fields: [employeeId], references: [id])
+  location AttendanceLocation?
+
+  @@unique([employeeId, date])
+}
+
+model AttendanceRecord {
+  id              Int      @id @default(autoincrement())
+  employeeId      Int
+  date            DateTime
+  day             String
+  shift           String   @default("General")
+  shiftStart      String   @default("09:30")
+  shiftEnd        String   @default("18:00")
+  checkIn         String   @default("")
+  checkOut        String   @default("")
+  breakDuration   String   @default("00:00")
+  totalHours      Float    @default(0)
+  overtimeHours   Float    @default(0)
+  status          String   @default("Absent")
+  location        String   @default("Head Office")
+  approvalStatus  String   @default("Approved")
+  lateReason      String   @default("")
+  earlyReason     String   @default("")
+  managerComments String   @default("")
+  hrComments      String   @default("")
+  deviceUsed      String   @default("Web")
+  workMode        String   @default("Office")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  breaks     AttendanceBreak[]
+  locations  AttendanceLocationLog[]
+  devices    AttendanceDevice[]
+  approvals  AttendanceApproval[]
+  history    AttendanceHistory[]
+  gpsVerifications GPSVerification[]
+  gpsLogs GPSLog[]
+
+  @@unique([employeeId, date])
+}
+
+model AttendanceBreak {
+  id                 Int      @id @default(autoincrement())
+  employeeId         Int
+  attendanceRecordId Int
+  breakType          String   @default("Lunch Break")
+  startTime          String
+  endTime            String   @default("")
+  duration           String   @default("00:00")
+  allowedDuration    Int      @default(45)
+  extraMinutes       Int      @default(0)
+  reason             String   @default("")
+  location           String   @default("")
+  latitude           Float?
+  longitude          Float?
+  accuracy           String   @default("")
+  deviceUsed         String   @default("")
+  approvalStatus     String   @default("Approved")
+  managerComments    String   @default("")
+  hrComments         String   @default("")
+  status             String   @default("Open")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  record   AttendanceRecord @relation(fields: [attendanceRecordId], references: [id], onDelete: Cascade)
+}
+
+model BreakType {
+  id              Int      @id @default(autoincrement())
+  name            String   @unique
+  allowedDuration Int      @default(45)
+  isPaid          Boolean  @default(true)
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model AttendanceLocationLog {
+  id                 Int      @id @default(autoincrement())
+  attendanceRecordId Int
+  type               String
+  latitude           Float?
+  longitude          Float?
+  address            String   @default("")
+  capturedAt         DateTime @default(now())
+
+  record AttendanceRecord @relation(fields: [attendanceRecordId], references: [id], onDelete: Cascade)
+}
+
+model AttendanceDevice {
+  id                 Int      @id @default(autoincrement())
+  employeeId         Int
+  attendanceRecordId Int
+  deviceName         String   @default("Chrome on Windows")
+  ipAddress          String   @default("")
+  userAgent          String   @default("")
+  createdAt          DateTime @default(now())
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  record   AttendanceRecord @relation(fields: [attendanceRecordId], references: [id], onDelete: Cascade)
+}
+
+model AttendanceApproval {
+  id                 Int      @id @default(autoincrement())
+  employeeId         Int
+  attendanceRecordId Int?
+  correctionId       Int?
+  approver           String
+  stage              String
+  status             String   @default("Pending")
+  comments           String   @default("")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  record     AttendanceRecord? @relation(fields: [attendanceRecordId], references: [id], onDelete: Cascade)
+  correction AttendanceCorrection? @relation(fields: [correctionId], references: [id], onDelete: Cascade)
+}
+
+model AttendanceHistory {
+  id                 Int      @id @default(autoincrement())
+  employeeId         Int
+  attendanceRecordId Int?
+  correctionId       Int?
+  action             String
+  actor              String
+  notes              String   @default("")
+  createdAt          DateTime @default(now())
+
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  record     AttendanceRecord? @relation(fields: [attendanceRecordId], references: [id], onDelete: Cascade)
+  correction AttendanceCorrection? @relation(fields: [correctionId], references: [id], onDelete: Cascade)
+}
+
+model AttendanceNotification {
+  id         Int      @id @default(autoincrement())
+  employeeId Int
+  title      String
+  message    String
+  type       String
+  isRead     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+}
+
+model GPSVerification {
+  id                  Int      @id @default(autoincrement())
+  verificationNumber  String   @unique
+  employeeId          Int
+  attendanceRecordId  Int?
+  status              String   @default("Pending")
+  failureReason       String   @default("")
+  officeName          String   @default("Hyderabad HQ")
+  officeLatitude      Float    @default(17.4486)
+  officeLongitude     Float    @default(78.3908)
+  allowedRadius       Int      @default(250)
+  distanceFromOffice  Float    @default(0)
+  insideRadius        Boolean  @default(true)
+  geofenceStatus      String   @default("Inside Radius")
+  overrideReason      String   @default("")
+  hrComments          String   @default("")
+  managerComments     String   @default("")
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  record   AttendanceRecord? @relation(fields: [attendanceRecordId], references: [id], onDelete: Cascade)
+  logs     GPSLog[]
+  overrides GPSOverride[]
+  history  GPSHistory[]
+}
+
+model GPSLog {
+  id                  Int      @id @default(autoincrement())
+  gpsLogNumber        String   @unique
+  employeeId          Int
+  attendanceRecordId  Int?
+  gpsVerificationId   Int?
+  logType             String   @default("Check In")
+  latitude            Float
+  longitude           Float
+  fullAddress         String
+  city                String   @default("")
+  state               String   @default("")
+  country             String   @default("India")
+  pincode             String   @default("")
+  accuracyMeters      Float    @default(0)
+  distanceFromOffice  Float    @default(0)
+  gpsProvider         String   @default("Browser Geolocation")
+  permissionStatus    String   @default("Granted")
+  networkStatus       String   @default("Online")
+  gpsStatus           String   @default("Verified")
+  deviceName          String   @default("")
+  operatingSystem     String   @default("")
+  browser             String   @default("")
+  ipAddress           String   @default("")
+  deviceType          String   @default("Desktop")
+  capturedAt          DateTime @default(now())
+  createdAt           DateTime @default(now())
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  record   AttendanceRecord? @relation(fields: [attendanceRecordId], references: [id], onDelete: Cascade)
+  verification GPSVerification? @relation(fields: [gpsVerificationId], references: [id], onDelete: Cascade)
+}
+
+model GeofenceLocation {
+  id             Int      @id @default(autoincrement())
+  officeName     String   @unique
+  officeCode     String   @unique @default("")
+  latitude       Float
+  longitude      Float
+  allowedRadius  Int      @default(250)
+  address        String   @default("")
+  city           String   @default("")
+  state          String   @default("")
+  country        String   @default("India")
+  pincode        String   @default("")
+  isDefault      Boolean  @default(false)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model OfficeRadiusPolicy {
+  id                            Int      @id @default(autoincrement())
+  name                          String   @unique
+  defaultRadiusMeters           Int      @default(250)
+  graceDistanceMeters           Int      @default(25)
+  minimumGpsAccuracyMeters      Int      @default(50)
+  allowRemoteAttendance         Boolean  @default(true)
+  allowManagerOverride          Boolean  @default(true)
+  allowHrOverride               Boolean  @default(true)
+  autoRejectOutsideRadius       Boolean  @default(false)
+  requireAttachmentForOverride  Boolean  @default(false)
+  enableFakeLocationDetection   Boolean  @default(true)
+  isActive                      Boolean  @default(true)
+  createdAt                     DateTime @default(now())
+  updatedAt                     DateTime @updatedAt
+}
+
+model GeofenceLog {
+  id                  Int      @id @default(autoincrement())
+  logNumber           String   @unique
+  employeeId          Int
+  attendanceRecordId  Int?
+  officeName          String
+  latitude            Float
+  longitude           Float
+  distanceFromOffice  Float
+  allowedRadius       Int
+  gpsAccuracy         Float
+  radiusStatus        String
+  attendanceStatus    String   @default("")
+  validationTime      DateTime @default(now())
+  createdAt           DateTime @default(now())
+}
+
+model RadiusViolation {
+  id             Int      @id @default(autoincrement())
+  employeeId     Int
+  violationType  String
+  description    String
+  status         String   @default("Open")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model RadiusOverride {
+  id                   Int      @id @default(autoincrement())
+  employeeId           Int
+  gpsVerificationId    Int?
+  employeeName         String
+  date                 DateTime
+  violationType        String
+  overrideReason       String
+  supportingAttachment String   @default("")
+  approvedBy           String
+  approvalDate         DateTime @default(now())
+  comments             String   @default("")
+  status               String   @default("Approved")
+  createdAt            DateTime @default(now())
+}
+
+model RadiusHistory {
+  id        Int      @id @default(autoincrement())
+  action    String
+  actor     String
+  notes     String   @default("")
+  createdAt DateTime @default(now())
+}
+
+model RadiusNotification {
+  id         Int      @id @default(autoincrement())
+  employeeId Int?
+  title      String
+  message    String
+  type       String
+  isRead     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}
+
+model RouteHistory {
+  id                   Int      @id @default(autoincrement())
+  routeNumber          String   @unique
+  employeeId           Int
+  employeeName         String
+  employeeCode         String
+  department           String   @default("")
+  attendanceRecordId   Int?
+  date                 DateTime
+  startTime            String
+  endTime              String   @default("")
+  startLocation        String
+  endLocation          String   @default("")
+  checkInLocation      String   @default("")
+  checkOutLocation     String   @default("")
+  distanceTravelledKm  Float    @default(0)
+  durationMinutes      Int      @default(0)
+  gpsStatus            String   @default("Verified")
+  routeStatus          String   @default("Active")
+  gpsAccuracy          Float    @default(0)
+  deviceInfo           String   @default("")
+  managerComments      String   @default("")
+  hrComments           String   @default("")
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  points        RoutePoint[]
+  deviations    RouteDeviation[]
+  verifications RouteVerification[]
+  overrides     RouteOverride[]
+  logs          RouteHistoryLog[]
+  notifications RouteNotification[]
+}
+
+model RoutePoint {
+  id                    Int      @id @default(autoincrement())
+  routeHistoryId        Int
+  latitude              Float
+  longitude             Float
+  address               String
+  timestamp             DateTime
+  accuracy              Float    @default(0)
+  speed                 Float    @default(0)
+  distanceFromPrevious  Float    @default(0)
+  pointType             String   @default("Movement")
+  createdAt             DateTime @default(now())
+
+  route RouteHistory @relation(fields: [routeHistoryId], references: [id], onDelete: Cascade)
+}
+
+model RouteDeviation {
+  id             Int      @id @default(autoincrement())
+  routeHistoryId Int
+  deviationType  String
+  description    String
+  severity       String   @default("Medium")
+  status         String   @default("Open")
+  createdAt      DateTime @default(now())
+
+  route RouteHistory @relation(fields: [routeHistoryId], references: [id], onDelete: Cascade)
+}
+
+model RouteVerification {
+  id             Int      @id @default(autoincrement())
+  routeHistoryId Int
+  status         String   @default("Pending")
+  verifiedBy     String   @default("")
+  comments       String   @default("")
+  createdAt      DateTime @default(now())
+
+  route RouteHistory @relation(fields: [routeHistoryId], references: [id], onDelete: Cascade)
+}
+
+model RouteOverride {
+  id                   Int      @id @default(autoincrement())
+  routeHistoryId       Int
+  overrideReason       String
+  supportingAttachment String   @default("")
+  approvedBy           String
+  approvalDate         DateTime @default(now())
+  comments             String   @default("")
+  createdAt            DateTime @default(now())
+
+  route RouteHistory @relation(fields: [routeHistoryId], references: [id], onDelete: Cascade)
+}
+
+model RouteHistoryLog {
+  id             Int      @id @default(autoincrement())
+  routeHistoryId Int
+  action         String
+  actor          String
+  notes          String   @default("")
+  createdAt      DateTime @default(now())
+
+  route RouteHistory @relation(fields: [routeHistoryId], references: [id], onDelete: Cascade)
+}
+
+model RouteNotification {
+  id             Int      @id @default(autoincrement())
+  routeHistoryId Int?
+  employeeId     Int?
+  title          String
+  message        String
+  type           String
+  isRead         Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  route RouteHistory? @relation(fields: [routeHistoryId], references: [id], onDelete: Cascade)
+}
+
+model GPSOverride {
+  id                  Int      @id @default(autoincrement())
+  gpsVerificationId   Int
+  employeeId          Int
+  reason              String
+  supportingAttachment String  @default("")
+  approvedBy          String
+  comments            String   @default("")
+  approvalDate        DateTime @default(now())
+  createdAt           DateTime @default(now())
+
+  verification GPSVerification @relation(fields: [gpsVerificationId], references: [id], onDelete: Cascade)
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+}
+
+model GPSHistory {
+  id                 Int      @id @default(autoincrement())
+  gpsVerificationId  Int
+  employeeId         Int
+  action             String
+  actor              String
+  comments           String   @default("")
+  createdAt          DateTime @default(now())
+
+  verification GPSVerification @relation(fields: [gpsVerificationId], references: [id], onDelete: Cascade)
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+}
+
+model GPSNotification {
+  id         Int      @id @default(autoincrement())
+  employeeId Int
+  title      String
+  message    String
+  type       String
+  isRead     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+}
+
+model Shift {
+  id           Int      @id @default(autoincrement())
+  name         String   @unique
+  startTime    String
+  endTime      String
+  breakMinutes Int      @default(45)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model EmployeeLocation {
+  id                 Int      @id @default(autoincrement())
+  employeeId         Int      @unique
+  latitude           Float
+  longitude          Float
+  accuracy           Float?
+  speed              Float?
+  heading            Float?
+  batteryPercentage  Float?
+  deviceName         String?
+  ipAddress          String?
+  address            String?
+  status             String   @default("online")
+  gpsVerified        Boolean  @default(false)
+  insideOfficeRadius Boolean  @default(false)
+  lastSeen           DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  createdAt          DateTime @default(now())
+
+  employee Employee @relation(fields: [employeeId], references: [id])
+}
+
+model EmployeeLocationHistory {
+  id         Int      @id @default(autoincrement())
+  employeeId Int
+  latitude   Float
+  longitude  Float
+  accuracy   Float?
+  speed      Float?
+  heading    Float?
+  address    String?
+  recordedAt DateTime @default(now())
+
+  employee Employee @relation(fields: [employeeId], references: [id])
+}
+
+model OfficeGeofence {
+  id           Int      @id @default(autoincrement())
+  officeName   String
+  latitude     Float
+  longitude    Float
+  radiusMeters Int      @default(250)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model AttendanceLocation {
+  id                 Int      @id @default(autoincrement())
+  employeeId         Int
+  attendanceId       Int      @unique
+  checkInLatitude    Float?
+  checkInLongitude   Float?
+  checkOutLatitude   Float?
+  checkOutLongitude  Float?
+  checkInAddress     String?
+  checkOutAddress    String?
+  gpsVerified        Boolean  @default(false)
+  insideOfficeRadius Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  employee   Employee   @relation(fields: [employeeId], references: [id])
+  attendance Attendance @relation(fields: [attendanceId], references: [id])
+}
+
+model Leave {
+  id         Int      @id @default(autoincrement())
+  employeeId Int
+  leaveType  String
+  fromDate   DateTime
+  toDate     DateTime
+  reason     String
+  status     String   @default("pending")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  employee Employee @relation(fields: [employeeId], references: [id])
+}
+
+model Payroll {
+  id          Int      @id @default(autoincrement())
+  employeeId  Int
+  month       String
+  basicSalary Float
+  deductions  Float    @default(0)
+  bonus       Float    @default(0)
+  netSalary   Float
+  status      String   @default("pending")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  employee Employee @relation(fields: [employeeId], references: [id])
+
+  @@unique([employeeId, month])
+}
+
+model SalarySlip {
+  id              Int      @id @default(autoincrement())
+  slipNumber      String   @unique
+  employeeId      Int
+  month           Int
+  year            Int
+  financialYear   String
+  payPeriod       String
+  paidDays        Float
+  lopDays         Float    @default(0)
+  totalWorkingDays Float   @default(0)
+  presentDays     Float   @default(0)
+  leaveDays       Float   @default(0)
+  overtimeHours   Float   @default(0)
+  lateMarks       Int     @default(0)
+  grossSalary     Float
+  totalEarnings   Float
+  totalDeductions Float
+  taxDeducted     Float   @default(0)
+  pfEsiDeduction  Float   @default(0)
+  bonusIncentive  Float   @default(0)
+  netSalary       Float
+  netPayWords     String
+  status          String  @default("Generated")
+  paymentDate     DateTime?
+  lastProcessedDate DateTime?
+  panNumber       String  @default("")
+  bankName        String  @default("")
+  bankAccountNumber String @default("")
+  uanNumber       String  @default("")
+  pfNumber        String  @default("")
+  esicNumber      String  @default("")
+  approvalStatus  String  @default("Approved")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  employee      Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  earnings      SalaryEarning[]
+  deductions    SalaryDeduction[]
+  components    SalaryComponent[]
+  payment       SalaryPayment?
+  history       PayrollHistory[]
+  downloads     SalarySlipDownloadLog[]
+  notifications SalarySlipNotification[]
+  payrollDeductions PayrollDeduction[]
+  bonusIncentives BonusIncentive[]
+  generatedPayslips Payslip[]
+  payrollReports PayrollReport[]
+
+  @@unique([employeeId, month, year])
+}
+
+model SalaryEarning {
+  id           Int      @id @default(autoincrement())
+  salarySlipId Int
+  component    String
+  amount       Float
+  createdAt    DateTime @default(now())
+
+  salarySlip SalarySlip @relation(fields: [salarySlipId], references: [id], onDelete: Cascade)
+}
+
+model SalaryDeduction {
+  id           Int      @id @default(autoincrement())
+  salarySlipId Int
+  component    String
+  amount       Float
+  createdAt    DateTime @default(now())
+
+  salarySlip SalarySlip @relation(fields: [salarySlipId], references: [id], onDelete: Cascade)
+}
+
+model SalaryComponent {
+  id           Int      @id @default(autoincrement())
+  salarySlipId Int
+  name         String
+  type         String
+  amount       Float
+  taxable      Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  salarySlip SalarySlip @relation(fields: [salarySlipId], references: [id], onDelete: Cascade)
+}
+
+model PayrollRun {
+  id             Int      @id @default(autoincrement())
+  runNumber      String   @unique
+  month          Int
+  year           Int
+  financialYear  String
+  status         String   @default("Processed")
+  processedBy    String
+  processedAt    DateTime @default(now())
+  totalEmployees Int      @default(0)
+  grossTotal     Float    @default(0)
+  netTotal       Float    @default(0)
+  createdAt      DateTime @default(now())
+
+  employees         PayrollEmployee[]
+  approvals         PayrollApproval[]
+  notifications     PayrollNotification[]
+  bankTransferFiles BankTransferFile[]
+  deductions         PayrollDeduction[]
+  bonusIncentives    BonusIncentive[]
+  payslips           Payslip[]
+  reports            PayrollReport[]
+  payments           PayrollPayment[]
+}
+
+model PayrollHistory {
+  id           Int      @id @default(autoincrement())
+  salarySlipId Int?
+  payrollEmployeeId Int?
+  action       String
+  actor        String
+  status       String
+  notes        String   @default("")
+  createdAt    DateTime @default(now())
+
+  salarySlip SalarySlip? @relation(fields: [salarySlipId], references: [id], onDelete: Cascade)
+  payrollEmployee PayrollEmployee? @relation(fields: [payrollEmployeeId], references: [id], onDelete: Cascade)
+}
+
+model PayrollEmployee {
+  id                 Int      @id @default(autoincrement())
+  payrollRunId       Int?
+  employeeName       String
+  employeeCode       String
+  employeeEmail      String   @default("")
+  department         String
+  designation        String
+  location           String   @default("")
+  employmentType     String
+  month              Int
+  year               Int
+  payrollCycle       String   @default("Regular")
+  grossSalary        Float
+  earnings           Float
+  deductions         Float
+  attendanceDays     Float    @default(0)
+  presentDays        Float    @default(0)
+  paidLeaves         Float    @default(0)
+  unpaidLeaves       Float    @default(0)
+  paidDays           Float    @default(0)
+  lopDays            Float    @default(0)
+  halfDays           Float    @default(0)
+  lateMarks          Int      @default(0)
+  overtimeHours      Float    @default(0)
+  overtimePay        Float    @default(0)
+  basicSalary        Float    @default(0)
+  hra                Float    @default(0)
+  allowances         Float    @default(0)
+  bonus              Float    @default(0)
+  incentive          Float    @default(0)
+  arrears            Float    @default(0)
+  pf                 Float    @default(0)
+  esi                Float    @default(0)
+  professionalTax    Float    @default(0)
+  tds                Float    @default(0)
+  loanDeduction      Float    @default(0)
+  advanceSalary      Float    @default(0)
+  lopDeduction       Float    @default(0)
+  lateDeduction      Float    @default(0)
+  netSalary          Float
+  status             String   @default("Draft")
+  bankName           String   @default("")
+  maskedAccount      String   @default("")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  run            PayrollRun? @relation(fields: [payrollRunId], references: [id], onDelete: SetNull)
+  approvals      PayrollApproval[]
+  history        PayrollHistory[]
+  comments       PayrollComment[]
+  notifications  PayrollNotification[]
+  taxDeductions  TaxDeduction[]
+  pfEsiRecords   PFESIRecord[]
+  reports        PayrollReport[]
+
+  @@unique([employeeCode, month, year, payrollCycle])
+}
+
+model PayrollApproval {
+  id                Int      @id @default(autoincrement())
+  payrollRunId      Int?
+  payrollEmployeeId Int?
+  stage             String
+  status            String
+  actor             String   @default("")
+  comments          String   @default("")
+  createdAt         DateTime @default(now())
+
+  run             PayrollRun? @relation(fields: [payrollRunId], references: [id], onDelete: Cascade)
+  payrollEmployee PayrollEmployee? @relation(fields: [payrollEmployeeId], references: [id], onDelete: Cascade)
+}
+
+model PayrollComment {
+  id                Int      @id @default(autoincrement())
+  payrollEmployeeId Int
+  author            String
+  message           String
+  createdAt         DateTime @default(now())
+
+  payrollEmployee PayrollEmployee @relation(fields: [payrollEmployeeId], references: [id], onDelete: Cascade)
+}
+
+model PayrollNotification {
+  id                Int      @id @default(autoincrement())
+  payrollRunId      Int?
+  payrollEmployeeId Int?
+  title             String
+  message           String
+  type              String
+  isRead            Boolean  @default(false)
+  createdAt         DateTime @default(now())
+
+  run             PayrollRun? @relation(fields: [payrollRunId], references: [id], onDelete: Cascade)
+  payrollEmployee PayrollEmployee? @relation(fields: [payrollEmployeeId], references: [id], onDelete: Cascade)
+}
+
+model BankTransferFile {
+  id           Int      @id @default(autoincrement())
+  payrollRunId Int
+  fileNumber   String   @unique
+  bankName     String
+  totalAmount  Float
+  status       String   @default("Generated")
+  createdBy    String
+  createdAt    DateTime @default(now())
+
+  run PayrollRun @relation(fields: [payrollRunId], references: [id], onDelete: Cascade)
+}
+
+model TaxDeduction {
+  id                Int      @id @default(autoincrement())
+  payrollEmployeeId Int
+  component         String
+  amount            Float
+  month             Int
+  year              Int
+  createdAt         DateTime @default(now())
+
+  payrollEmployee PayrollEmployee @relation(fields: [payrollEmployeeId], references: [id], onDelete: Cascade)
+}
+
+model PFESIRecord {
+  id                Int      @id @default(autoincrement())
+  payrollEmployeeId Int
+  pfAmount          Float    @default(0)
+  esiAmount         Float    @default(0)
+  employerPf        Float    @default(0)
+  employeePf        Float    @default(0)
+  month             Int
+  year              Int
+  createdAt         DateTime @default(now())
+
+  payrollEmployee PayrollEmployee @relation(fields: [payrollEmployeeId], references: [id], onDelete: Cascade)
+}
+
+model PayrollDeduction {
+  id              Int      @id @default(autoincrement())
+  deductionId     String   @unique
+  payrollRunId    Int?
+  salarySlipId    Int?
+  employeeName    String
+  employeeCode    String
+  employeeEmail   String   @default("")
+  department      String
+  deductionType   String
+  amount          Float
+  payrollMonth    String
+  reason          String   @default("")
+  effectiveDate   DateTime?
+  recurring       Boolean  @default(false)
+  recurringMonths Int      @default(1)
+  status          String   @default("Draft")
+  approvedBy      String   @default("")
+  remarks         String   @default("")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  run           PayrollRun? @relation(fields: [payrollRunId], references: [id], onDelete: SetNull)
+  salarySlip    SalarySlip? @relation(fields: [salarySlipId], references: [id], onDelete: SetNull)
+  type          DeductionType @relation(fields: [deductionType], references: [name])
+  approvals     DeductionApproval[]
+  history       DeductionHistory[]
+  attachments   DeductionAttachment[]
+  notifications DeductionNotification[]
+}
+
+model DeductionType {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  category    String   @default("Payroll")
+  taxable     Boolean  @default(false)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  deductions PayrollDeduction[]
+  rules      DeductionRule[]
+}
+
+model DeductionRule {
+  id              Int      @id @default(autoincrement())
+  deductionTypeId Int
+  ruleName        String
+  formula         String   @default("")
+  defaultAmount   Float    @default(0)
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  deductionType DeductionType @relation(fields: [deductionTypeId], references: [id], onDelete: Cascade)
+}
+
+model DeductionApproval {
+  id                 Int      @id @default(autoincrement())
+  payrollDeductionId Int
+  stage              String
+  status             String
+  actor              String   @default("")
+  comments           String   @default("")
+  createdAt          DateTime @default(now())
+
+  deduction PayrollDeduction @relation(fields: [payrollDeductionId], references: [id], onDelete: Cascade)
+}
+
+model DeductionHistory {
+  id                 Int      @id @default(autoincrement())
+  payrollDeductionId Int
+  action             String
+  actor              String
+  status             String
+  notes              String   @default("")
+  createdAt          DateTime @default(now())
+
+  deduction PayrollDeduction @relation(fields: [payrollDeductionId], references: [id], onDelete: Cascade)
+}
+
+model DeductionAttachment {
+  id                 Int      @id @default(autoincrement())
+  payrollDeductionId Int
+  fileName           String
+  fileUrl            String
+  uploadedBy         String
+  createdAt          DateTime @default(now())
+
+  deduction PayrollDeduction @relation(fields: [payrollDeductionId], references: [id], onDelete: Cascade)
+}
+
+model DeductionNotification {
+  id                 Int      @id @default(autoincrement())
+  payrollDeductionId Int?
+  title              String
+  message            String
+  type               String
+  isRead             Boolean  @default(false)
+  createdAt          DateTime @default(now())
+
+  deduction PayrollDeduction? @relation(fields: [payrollDeductionId], references: [id], onDelete: Cascade)
+}
+
+model BonusIncentive {
+  id                    Int      @id @default(autoincrement())
+  payoutId              String   @unique
+  payrollRunId          Int?
+  salarySlipId          Int?
+  employeeName          String
+  employeeCode          String
+  employeeEmail         String   @default("")
+  department            String
+  designation           String
+  payoutType            String
+  amount                Float
+  payrollMonth          String
+  reason                String   @default("")
+  performanceRating     Float    @default(0)
+  targetAchievedPercent Float    @default(0)
+  effectiveDate         DateTime?
+  taxable               Boolean  @default(true)
+  recurring             Boolean  @default(false)
+  taxableAmount         Float    @default(0)
+  tdsImpact             Float    @default(0)
+  netPayImpact          Float    @default(0)
+  status                String   @default("Draft")
+  approvedBy            String   @default("")
+  remarks               String   @default("")
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  run           PayrollRun? @relation(fields: [payrollRunId], references: [id], onDelete: SetNull)
+  salarySlip    SalarySlip? @relation(fields: [salarySlipId], references: [id], onDelete: SetNull)
+  type          PayoutType @relation(fields: [payoutType], references: [name])
+  eligibility   PayoutEligibility?
+  approvals     PayoutApproval[]
+  history       PayoutHistory[]
+  attachments   PayoutAttachment[]
+  notifications PayoutNotification[]
+}
+
+model PayoutType {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  category  String   @default("Bonus")
+  taxable   Boolean  @default(true)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  payouts BonusIncentive[]
+}
+
+model PayoutEligibility {
+  id                       Int      @id @default(autoincrement())
+  bonusIncentiveId          Int      @unique
+  minimumAttendancePercent  Float    @default(0)
+  performanceRating         Float    @default(0)
+  targetAchievementPercent  Float    @default(0)
+  employmentType            String   @default("")
+  joiningDateEligible       Boolean  @default(false)
+  departmentEligible        Boolean  @default(false)
+  managerRecommended        Boolean  @default(false)
+  hrApprovalRequired        Boolean  @default(true)
+  financeApprovalRequired   Boolean  @default(true)
+  eligible                  Boolean  @default(false)
+  createdAt                 DateTime @default(now())
+
+  payout BonusIncentive @relation(fields: [bonusIncentiveId], references: [id], onDelete: Cascade)
+}
+
+model PayoutApproval {
+  id               Int      @id @default(autoincrement())
+  bonusIncentiveId Int
+  stage            String
+  status           String
+  actor            String   @default("")
+  comments         String   @default("")
+  createdAt        DateTime @default(now())
+
+  payout BonusIncentive @relation(fields: [bonusIncentiveId], references: [id], onDelete: Cascade)
+}
+
+model PayoutHistory {
+  id               Int      @id @default(autoincrement())
+  bonusIncentiveId Int
+  action           String
+  actor            String
+  status           String
+  notes            String   @default("")
+  createdAt        DateTime @default(now())
+
+  payout BonusIncentive @relation(fields: [bonusIncentiveId], references: [id], onDelete: Cascade)
+}
+
+model PayoutAttachment {
+  id               Int      @id @default(autoincrement())
+  bonusIncentiveId Int
+  fileName         String
+  fileUrl          String
+  uploadedBy       String
+  createdAt        DateTime @default(now())
+
+  payout BonusIncentive @relation(fields: [bonusIncentiveId], references: [id], onDelete: Cascade)
+}
+
+model PayoutNotification {
+  id               Int      @id @default(autoincrement())
+  bonusIncentiveId Int?
+  title            String
+  message          String
+  type             String
+  isRead           Boolean  @default(false)
+  createdAt        DateTime @default(now())
+
+  payout BonusIncentive? @relation(fields: [bonusIncentiveId], references: [id], onDelete: Cascade)
+}
+
+model Payslip {
+  id                Int      @id @default(autoincrement())
+  payslipId         String   @unique
+  employeeId        Int?
+  payrollRunId      Int?
+  salarySlipId      Int?
+  employeeName      String
+  employeeCode      String
+  employeeEmail     String   @default("")
+  department        String
+  designation       String
+  month             Int
+  year              Int
+  financialYear     String
+  grossSalary       Float
+  totalDeductions   Float
+  netSalary         Float
+  generatedDate     DateTime @default(now())
+  downloadStatus    String   @default("Pending")
+  salaryStatus      String   @default("Pending")
+  payslipStatus     String   @default("Generated")
+  emailStatus       String   @default("")
+  joiningDate       DateTime?
+  paidDays          Float    @default(0)
+  lopDays           Float    @default(0)
+  bankName          String   @default("")
+  maskedBankAccount String   @default("")
+  maskedPan         String   @default("")
+  maskedUan         String   @default("")
+  maskedPfNumber    String   @default("")
+  maskedEsicNumber  String   @default("")
+  netPayWords       String   @default("")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  employee      Employee? @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+  run           PayrollRun? @relation(fields: [payrollRunId], references: [id], onDelete: SetNull)
+  salarySlip    SalarySlip? @relation(fields: [salarySlipId], references: [id], onDelete: SetNull)
+  downloads     PayslipDownloadLog[]
+  emails        PayslipEmailLog[]
+  notifications PayslipNotification[]
+
+  @@unique([employeeCode, month, year])
+}
+
+model PayslipDownloadLog {
+  id            Int      @id @default(autoincrement())
+  payslipId     Int
+  downloadDate  DateTime @default(now())
+  downloadedBy  String
+  ipAddress     String   @default("")
+  device        String   @default("")
+  payslipMonth  String
+  status        String   @default("Success")
+  createdAt     DateTime @default(now())
+
+  payslip Payslip @relation(fields: [payslipId], references: [id], onDelete: Cascade)
+}
+
+model PayslipEmailLog {
+  id            Int      @id @default(autoincrement())
+  payslipId     Int
+  employeeEmail String
+  cc            String   @default("")
+  subject       String
+  message       String   @default("")
+  sentBy        String
+  status        String   @default("Sent")
+  sentAt        DateTime @default(now())
+
+  payslip Payslip @relation(fields: [payslipId], references: [id], onDelete: Cascade)
+}
+
+model PayslipTemplate {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  companyName String
+  companyLogo String   @default("")
+  address     String   @default("")
+  cin         String   @default("")
+  gst         String   @default("")
+  pan         String   @default("")
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model PayslipNotification {
+  id        Int      @id @default(autoincrement())
+  payslipId Int?
+  title     String
+  message   String
+  type      String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  payslip Payslip? @relation(fields: [payslipId], references: [id], onDelete: Cascade)
+}
+
+model PayrollReport {
+  id                Int      @id @default(autoincrement())
+  reportId          String   @unique
+  employeeId        Int?
+  payrollRunId      Int?
+  payrollEmployeeId Int?
+  salarySlipId      Int?
+  employeeName      String
+  employeeCode      String
+  employeeEmail     String   @default("")
+  department        String
+  designation       String
+  payrollMonth      String
+  year              Int
+  financialYear     String
+  grossSalary       Float
+  totalDeductions   Float
+  bonusIncentive    Float    @default(0)
+  netSalary         Float
+  paymentStatus     String   @default("Pending")
+  payslipStatus     String   @default("Pending")
+  reasonPending     String   @default("")
+  approvalStatus    String   @default("")
+  maskedBankAccount String   @default("")
+  earningsBreakdown String   @default("")
+  attendanceImpact  String   @default("")
+  lopImpact         String   @default("")
+  taxDetails        String   @default("")
+  approvalHistory   String   @default("")
+  downloadHistory   String   @default("")
+  paymentMode       String   @default("")
+  transactionId     String   @default("")
+  paymentDate       DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  employee        Employee? @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+  run             PayrollRun? @relation(fields: [payrollRunId], references: [id], onDelete: SetNull)
+  payrollEmployee PayrollEmployee? @relation(fields: [payrollEmployeeId], references: [id], onDelete: SetNull)
+  salarySlip      SalarySlip? @relation(fields: [salarySlipId], references: [id], onDelete: SetNull)
+  payment         PayrollPayment?
+  exports         PayrollReportExport[]
+  downloads       PayrollReportDownloadLog[]
+  notifications   PayrollReportNotification[]
+}
+
+model PayrollPayment {
+  id              Int      @id @default(autoincrement())
+  payrollRunId    Int?
+  payrollReportId Int      @unique
+  employeeName    String
+  employeeCode    String
+  payrollMonth    String
+  grossSalary     Float
+  deductions      Float
+  netSalary       Float
+  paymentMode     String
+  transactionId   String   @default("")
+  status          String   @default("Pending")
+  paymentDate     DateTime?
+  createdAt       DateTime @default(now())
+
+  run    PayrollRun? @relation(fields: [payrollRunId], references: [id], onDelete: SetNull)
+  report PayrollReport @relation(fields: [payrollReportId], references: [id], onDelete: Cascade)
+}
+
+model PayrollReportExport {
+  id              Int      @id @default(autoincrement())
+  payrollReportId Int?
+  format          String
+  exportedBy      String
+  ipAddress       String   @default("")
+  createdAt       DateTime @default(now())
+
+  report PayrollReport? @relation(fields: [payrollReportId], references: [id], onDelete: Cascade)
+}
+
+model PayrollReportDownloadLog {
+  id              Int      @id @default(autoincrement())
+  payrollReportId Int?
+  downloadedBy    String
+  format          String
+  ipAddress       String   @default("")
+  device          String   @default("")
+  createdAt       DateTime @default(now())
+
+  report PayrollReport? @relation(fields: [payrollReportId], references: [id], onDelete: Cascade)
+}
+
+model PayrollReportNotification {
+  id              Int      @id @default(autoincrement())
+  payrollReportId Int?
+  title           String
+  message         String
+  type            String
+  isRead          Boolean  @default(false)
+  createdAt       DateTime @default(now())
+
+  report PayrollReport? @relation(fields: [payrollReportId], references: [id], onDelete: Cascade)
+}
+
+model JobPost {
+  id                    Int      @id @default(autoincrement())
+  jobId                 String   @unique
+  jobTitle              String
+  department            String
+  designation           String
+  reportingManager      String   @default("")
+  hiringManager         String
+  recruiter             String   @default("")
+  openPositions         Int      @default(1)
+  employmentType        String
+  workMode              String
+  location              String
+  salaryRange           String   @default("")
+  experienceRequired    String   @default("")
+  qualificationRequired String   @default("")
+  skillsRequired        String   @default("")
+  jobDescription        String   @default("")
+  responsibilities      String   @default("")
+  keyRequirements       String   @default("")
+  benefits              String   @default("")
+  interviewRounds       String   @default("")
+  postedDate            DateTime @default(now())
+  closingDate           DateTime?
+  applicationDeadline   DateTime?
+  priority              String   @default("Medium")
+  status                String   @default("Draft")
+  applicationCount      Int      @default(0)
+  pipelineSummary       String   @default("")
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  requisition   JobRequisition?
+  approvals     JobApproval[]
+  history       JobHistory[]
+  comments      JobComment[]
+  attachments   JobAttachment[]
+  notifications JobNotification[]
+  candidates    Candidate[]
+  applications  CandidateApplication[]
+  pipeline      CandidatePipeline?
+  interviewSchedules InterviewSchedule[]
+  interviewStatuses InterviewStatus[]
+  offerLetters  OfferLetter[]
+  hiringReports HiringReport[]
+}
+
+model JobRequisition {
+  id          Int      @id @default(autoincrement())
+  jobPostId   Int      @unique
+  requestedBy String
+  reason      String   @default("")
+  priority    String   @default("Medium")
+  status      String   @default("Draft")
+  createdAt   DateTime @default(now())
+
+  jobPost JobPost @relation(fields: [jobPostId], references: [id], onDelete: Cascade)
+}
+
+model JobApproval {
+  id        Int      @id @default(autoincrement())
+  jobPostId Int
+  stage     String
+  status    String
+  actor     String   @default("")
+  comments  String   @default("")
+  createdAt DateTime @default(now())
+
+  jobPost JobPost @relation(fields: [jobPostId], references: [id], onDelete: Cascade)
+}
+
+model JobHistory {
+  id        Int      @id @default(autoincrement())
+  jobPostId Int
+  action    String
+  actor     String
+  status    String
+  notes     String   @default("")
+  createdAt DateTime @default(now())
+
+  jobPost JobPost @relation(fields: [jobPostId], references: [id], onDelete: Cascade)
+}
+
+model JobComment {
+  id        Int      @id @default(autoincrement())
+  jobPostId Int
+  author    String
+  message   String
+  createdAt DateTime @default(now())
+
+  jobPost JobPost @relation(fields: [jobPostId], references: [id], onDelete: Cascade)
+}
+
+model JobAttachment {
+  id         Int      @id @default(autoincrement())
+  jobPostId  Int
+  fileName   String
+  fileUrl    String
+  uploadedBy String
+  createdAt  DateTime @default(now())
+
+  jobPost JobPost @relation(fields: [jobPostId], references: [id], onDelete: Cascade)
+}
+
+model JobNotification {
+  id        Int      @id @default(autoincrement())
+  jobPostId Int?
+  title     String
+  message   String
+  type      String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  jobPost JobPost? @relation(fields: [jobPostId], references: [id], onDelete: Cascade)
+}
+
+model Candidate {
+  id          Int      @id @default(autoincrement())
+  jobPostId   Int?
+  candidateId String   @unique
+  name        String
+  email       String
+  phone       String   @default("")
+  status      String   @default("New")
+  stage       String   @default("Applied")
+  source      String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  jobPost       JobPost? @relation(fields: [jobPostId], references: [id], onDelete: SetNull)
+  profile       CandidateProfile?
+  applications  CandidateApplication[]
+  resumes       CandidateResume[]
+  interviews    CandidateInterview[]
+  interviewSchedules InterviewSchedule[]
+  interviewStatuses InterviewStatus[]
+  offerLetters  OfferLetter[]
+  feedback      CandidateFeedback[]
+  documents     CandidateDocument[]
+  history       CandidateHistory[]
+  notifications CandidateNotification[]
+}
+
+model CandidateProfile {
+  id                 Int      @id @default(autoincrement())
+  candidateId        Int      @unique
+  alternatePhone     String   @default("")
+  currentLocation    String   @default("")
+  preferredLocation  String   @default("")
+  experience         String   @default("")
+  currentCompany     String   @default("")
+  currentDesignation String   @default("")
+  currentCtc         String   @default("")
+  expectedCtc        String   @default("")
+  noticePeriod       String   @default("")
+  skills             String   @default("")
+  qualification      String   @default("")
+  linkedInProfile    String   @default("")
+  portfolioUrl       String   @default("")
+  coverLetter        String   @default("")
+  recruiterNotes     String   @default("")
+  screeningNotes     String   @default("")
+  screeningScore     Float    @default(0)
+  skillMatchPercent  Float    @default(0)
+  experienceMatch    String   @default("")
+  salaryFit          String   @default("")
+  noticePeriodFit    String   @default("")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  candidate Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+}
+
+model CandidateApplication {
+  id              Int      @id @default(autoincrement())
+  candidateId     Int
+  jobPostId       Int?
+  appliedJob      String
+  department      String
+  designation     String   @default("")
+  applicationDate DateTime @default(now())
+  status          String   @default("Active")
+  createdAt       DateTime @default(now())
+
+  candidate Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  jobPost   JobPost?   @relation(fields: [jobPostId], references: [id], onDelete: SetNull)
+}
+
+model CandidateResume {
+  id          Int      @id @default(autoincrement())
+  candidateId Int
+  fileName    String
+  fileUrl     String
+  version     Int      @default(1)
+  parsedText  String   @default("")
+  uploadedBy  String
+  createdAt   DateTime @default(now())
+
+  candidate Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+}
+
+model CandidateInterview {
+  id          Int      @id @default(autoincrement())
+  candidateId Int
+  round       String
+  interviewer String
+  dateTime    DateTime
+  mode        String
+  feedback    String   @default("")
+  rating      Float    @default(0)
+  status      String   @default("Scheduled")
+  createdAt   DateTime @default(now())
+
+  candidate Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+}
+
+model CandidateFeedback {
+  id          Int      @id @default(autoincrement())
+  candidateId Int
+  reviewer    String
+  rating      Float    @default(0)
+  comments    String   @default("")
+  status      String   @default("")
+  createdAt   DateTime @default(now())
+
+  candidate Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+}
+
+model CandidateDocument {
+  id          Int      @id @default(autoincrement())
+  candidateId Int
+  fileName    String
+  fileUrl     String
+  documentType String  @default("")
+  uploadedBy  String
+  createdAt   DateTime @default(now())
+
+  candidate Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+}
+
+model CandidateHistory {
+  id          Int      @id @default(autoincrement())
+  candidateId Int
+  action      String
+  actor       String
+  status      String
+  notes       String   @default("")
+  createdAt   DateTime @default(now())
+
+  candidate Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+}
+
+model CandidateNotification {
+  id          Int      @id @default(autoincrement())
+  candidateId Int?
+  title       String
+  message     String
+  type        String
+  isRead      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  candidate Candidate? @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+}
+
+model CandidatePipeline {
+  id                 Int      @id @default(autoincrement())
+  jobPostId          Int      @unique
+  totalApplications  Int      @default(0)
+  newApplications    Int      @default(0)
+  shortlisted        Int      @default(0)
+  interviewScheduled Int      @default(0)
+  selected           Int      @default(0)
+  rejected           Int      @default(0)
+  offerSent          Int      @default(0)
+  joined             Int      @default(0)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  jobPost JobPost @relation(fields: [jobPostId], references: [id], onDelete: Cascade)
+}
+
+model InterviewRound {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String   @default("")
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  schedules InterviewSchedule[]
+}
+
+model Interviewer {
+  id                 Int      @id @default(autoincrement())
+  name               String
+  department         String
+  designation        String   @default("")
+  email              String   @unique
+  availability       String   @default("Available")
+  assignedInterviews Int      @default(0)
+  pendingFeedback    Int      @default(0)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  schedules InterviewSchedule[]
+}
+
+model InterviewSchedule {
+  id               Int      @id @default(autoincrement())
+  candidateDbId    Int?
+  jobPostId        Int?
+  roundId          Int?
+  interviewerId    Int?
+  interviewId      String   @unique
+  candidateCode    String   @default("")
+  candidateName    String
+  appliedJob       String
+  department       String
+  interviewRound   String
+  interviewerName  String
+  interviewerEmail String
+  interviewDate    DateTime
+  startTime        String
+  endTime          String   @default("")
+  interviewMode    String
+  meetingLink      String   @default("")
+  location         String   @default("")
+  instructions     String   @default("")
+  reminderTime     String   @default("")
+  resumeAttachment String   @default("")
+  notes            String   @default("")
+  status           String   @default("Scheduled")
+  feedbackStatus   String   @default("Pending")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  candidate     Candidate? @relation(fields: [candidateDbId], references: [id], onDelete: SetNull)
+  jobPost       JobPost?   @relation(fields: [jobPostId], references: [id], onDelete: SetNull)
+  round         InterviewRound? @relation(fields: [roundId], references: [id], onDelete: SetNull)
+  interviewer   Interviewer? @relation(fields: [interviewerId], references: [id], onDelete: SetNull)
+  feedback      InterviewFeedback[]
+  history       InterviewHistory[]
+  notifications InterviewNotification[]
+  statuses      InterviewStatus[]
+}
+
+model InterviewStatus {
+  id                    Int      @id @default(autoincrement())
+  candidateDbId          Int?
+  jobPostId              Int?
+  scheduleId             Int?
+  candidateCode          String   @default("")
+  candidateName          String
+  appliedJob             String
+  department             String
+  interviewRound         String
+  interviewer            String
+  interviewerEmail       String   @default("")
+  interviewDate          DateTime
+  interviewTime          String   @default("")
+  interviewMode          String
+  rating                 Float    @default(0)
+  technicalSkillsRating  Float    @default(0)
+  communicationRating    Float    @default(0)
+  problemSolvingRating   Float    @default(0)
+  experienceRating       Float    @default(0)
+  cultureFitRating       Float    @default(0)
+  recommendation         String   @default("")
+  feedbackStatus         String   @default("Pending")
+  interviewStatus        String   @default("Interview Scheduled")
+  resumeAttachment       String   @default("")
+  feedbackNotes          String   @default("")
+  strengths              String   @default("")
+  weaknesses             String   @default("")
+  nextStep               String   @default("")
+  statusHistory          String   @default("")
+  activityTimeline       String   @default("")
+  recruiterComments      String   @default("")
+  hrComments             String   @default("")
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  candidate Candidate? @relation(fields: [candidateDbId], references: [id], onDelete: SetNull)
+  jobPost   JobPost?   @relation(fields: [jobPostId], references: [id], onDelete: SetNull)
+  schedule  InterviewSchedule? @relation(fields: [scheduleId], references: [id], onDelete: SetNull)
+}
+
+model InterviewFeedback {
+  id                    Int      @id @default(autoincrement())
+  scheduleId            Int
+  interviewer           String
+  technicalSkillsRating Float    @default(0)
+  communicationRating   Float    @default(0)
+  experienceRating      Float    @default(0)
+  cultureFitRating      Float    @default(0)
+  overallRating         Float    @default(0)
+  feedbackNotes         String   @default("")
+  recommendation        String   @default("Next Round")
+  createdAt             DateTime @default(now())
+
+  schedule InterviewSchedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+}
+
+model InterviewHistory {
+  id         Int      @id @default(autoincrement())
+  scheduleId Int
+  action     String
+  actor      String
+  status     String
+  notes      String   @default("")
+  createdAt  DateTime @default(now())
+
+  schedule InterviewSchedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+}
+
+model InterviewNotification {
+  id         Int      @id @default(autoincrement())
+  scheduleId Int?
+  title      String
+  message    String
+  type       String
+  isRead     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  schedule InterviewSchedule? @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+}
+
+model OfferTemplate {
+  id            Int      @id @default(autoincrement())
+  name          String
+  companyName   String   @default("AlishbaTech Human Resource")
+  companyLogo   String   @default("")
+  companyAddress String  @default("")
+  body          String   @default("")
+  isDefault     Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  offers OfferLetter[]
+}
+
+model OfferLetter {
+  id               Int      @id @default(autoincrement())
+  candidateDbId    Int?
+  jobPostId        Int?
+  templateId       Int?
+  offerId          String   @unique
+  candidateName    String
+  candidateEmail   String
+  candidatePhone   String   @default("")
+  jobTitle         String
+  department       String
+  designation      String   @default("")
+  workLocation     String   @default("")
+  reportingManager String   @default("")
+  employmentType   String   @default("Full Time")
+  offeredCtc       String
+  basicSalary      String   @default("")
+  allowances       String   @default("")
+  bonusIncentive   String   @default("")
+  joiningDate      DateTime?
+  offerDate        DateTime @default(now())
+  offerValidTill   DateTime?
+  probationPeriod  String   @default("")
+  noticePeriod     String   @default("")
+  termsConditions  String   @default("")
+  hrNotes          String   @default("")
+  status           String   @default("Draft")
+  recruiter        String   @default("")
+  candidateResponse String  @default("Pending")
+  responseDate     DateTime?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  candidate     Candidate? @relation(fields: [candidateDbId], references: [id], onDelete: SetNull)
+  jobPost       JobPost? @relation(fields: [jobPostId], references: [id], onDelete: SetNull)
+  template      OfferTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  approvals     OfferApproval[]
+  history       OfferHistory[]
+  comments      OfferComment[]
+  attachments   OfferAttachment[]
+  emailLogs     OfferEmailLog[]
+  notifications OfferNotification[]
+}
+
+model OfferApproval {
+  id        Int      @id @default(autoincrement())
+  offerId   Int
+  stage     String
+  approver  String
+  status    String
+  remarks   String   @default("")
+  createdAt DateTime @default(now())
+
+  offer OfferLetter @relation(fields: [offerId], references: [id], onDelete: Cascade)
+}
+
+model OfferHistory {
+  id        Int      @id @default(autoincrement())
+  offerId   Int
+  action    String
+  actor     String
+  status    String
+  notes     String   @default("")
+  createdAt DateTime @default(now())
+
+  offer OfferLetter @relation(fields: [offerId], references: [id], onDelete: Cascade)
+}
+
+model OfferComment {
+  id        Int      @id @default(autoincrement())
+  offerId   Int
+  author    String
+  comment   String
+  createdAt DateTime @default(now())
+
+  offer OfferLetter @relation(fields: [offerId], references: [id], onDelete: Cascade)
+}
+
+model OfferAttachment {
+  id         Int      @id @default(autoincrement())
+  offerId    Int
+  fileName   String
+  fileUrl    String
+  uploadedBy String
+  createdAt  DateTime @default(now())
+
+  offer OfferLetter @relation(fields: [offerId], references: [id], onDelete: Cascade)
+}
+
+model OfferEmailLog {
+  id             Int      @id @default(autoincrement())
+  offerId         Int
+  candidateEmail String
+  cc             String   @default("")
+  subject        String
+  message        String   @default("")
+  pdfAttachment  String   @default("")
+  status         String   @default("Sent")
+  createdAt      DateTime @default(now())
+
+  offer OfferLetter @relation(fields: [offerId], references: [id], onDelete: Cascade)
+}
+
+model OfferNotification {
+  id        Int      @id @default(autoincrement())
+  offerId   Int?
+  title     String
+  message   String
+  type      String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  offer OfferLetter? @relation(fields: [offerId], references: [id], onDelete: Cascade)
+}
+
+model HiringReport {
+  id                    Int      @id @default(autoincrement())
+  jobPostId             Int?
+  reportId              String   @unique
+  jobTitle              String
+  department            String
+  hiringManager         String
+  recruiter             String
+  openPositions         Int      @default(0)
+  applicationsReceived  Int      @default(0)
+  shortlisted           Int      @default(0)
+  interviewsScheduled   Int      @default(0)
+  interviewCompleted    Int      @default(0)
+  selected              Int      @default(0)
+  offersSent            Int      @default(0)
+  offerAccepted         Int      @default(0)
+  joined                Int      @default(0)
+  rejected              Int      @default(0)
+  hiringStatus          String   @default("In Progress")
+  jobStatus             String   @default("Open")
+  candidateStatus       String   @default("")
+  interviewStatus       String   @default("")
+  offerStatus           String   @default("")
+  source                String   @default("")
+  rejectionReasons      String   @default("")
+  hiringTimeline        String   @default("")
+  recruiterNotes        String   @default("")
+  approvalHistory       String   @default("")
+  activityHistory       String   @default("")
+  timeToHire            Int      @default(0)
+  hiringCost            Float    @default(0)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  jobPost       JobPost? @relation(fields: [jobPostId], references: [id], onDelete: SetNull)
+  metrics       HiringMetric[]
+  funnel        HiringFunnel[]
+  exports       HiringReportExport[]
+  downloads     HiringReportDownloadLog[]
+  notifications HiringNotification[]
+}
+
+model HiringMetric {
+  id        Int      @id @default(autoincrement())
+  reportId  Int
+  name      String
+  value     Float    @default(0)
+  createdAt DateTime @default(now())
+
+  report HiringReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+}
+
+model HiringFunnel {
+  id        Int      @id @default(autoincrement())
+  reportId  Int
+  stage     String
+  value     Int      @default(0)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  report HiringReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+}
+
+model HiringReportExport {
+  id         Int      @id @default(autoincrement())
+  reportId   Int?
+  format     String
+  exportedBy String
+  createdAt  DateTime @default(now())
+
+  report HiringReport? @relation(fields: [reportId], references: [id], onDelete: Cascade)
+}
+
+model HiringReportDownloadLog {
+  id           Int      @id @default(autoincrement())
+  reportId     Int?
+  downloadedBy String
+  format       String
+  createdAt    DateTime @default(now())
+
+  report HiringReport? @relation(fields: [reportId], references: [id], onDelete: Cascade)
+}
+
+model HiringNotification {
+  id        Int      @id @default(autoincrement())
+  reportId  Int?
+  title     String
+  message   String
+  type      String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  report HiringReport? @relation(fields: [reportId], references: [id], onDelete: Cascade)
+}
+
+model EmployeePerformance {
+  id                      Int      @id @default(autoincrement())
+  employeeDbId            Int?
+  employeeCode            String   @default("")
+  employeeName            String
+  employeeEmail           String   @default("")
+  department              String
+  designation             String   @default("")
+  manager                 String   @default("")
+  reviewCycle             String   @default("")
+  goalsAssigned           Int      @default(0)
+  goalsCompleted          Int      @default(0)
+  kpiScore                Float    @default(0)
+  managerRating           Float    @default(0)
+  finalRating             Float    @default(0)
+  performanceStatus       String   @default("Not Rated")
+  productivitySummary     String   @default("")
+  attendanceImpact        String   @default("")
+  appraisalRecommendation String   @default("No")
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  employee      Employee? @relation(fields: [employeeDbId], references: [id], onDelete: SetNull)
+  goals         PerformanceGoal[]
+  kpis          PerformanceKPI[]
+  kpiRecords    KPI[]
+  managerFeedbacks ManagerFeedback[]
+  reviewRatings ReviewRating[]
+  appraisalReports AppraisalReport[]
+  reviews       PerformanceReview[]
+  feedback      PerformanceFeedback[]
+  selfReviews   SelfReview[]
+  managerReviews ManagerReview[]
+  history       PerformanceHistory[]
+  notifications PerformanceNotification[]
+}
+
+model PerformanceGoal {
+  id             Int       @id @default(autoincrement())
+  performanceId  Int
+  goalTitle      String
+  goalDescription String   @default("")
+  targetDate     DateTime?
+  weightage      Float     @default(0)
+  progress       Float     @default(0)
+  achievement    Float     @default(0)
+  status         String    @default("Pending")
+  managerComment String    @default("")
+  createdAt      DateTime  @default(now())
+
+  performance EmployeePerformance @relation(fields: [performanceId], references: [id], onDelete: Cascade)
+}
+
+model PerformanceKPI {
+  id            Int      @id @default(autoincrement())
+  performanceId Int
+  kpiName       String
+  targetValue   String   @default("")
+  achievedValue String   @default("")
+  weightage     Float    @default(0)
+  kpiScore      Float    @default(0)
+  status        String   @default("")
+  createdAt     DateTime @default(now())
+
+  performance EmployeePerformance @relation(fields: [performanceId], references: [id], onDelete: Cascade)
+}
+
+model PerformanceReview {
+  id            Int      @id @default(autoincrement())
+  performanceId Int
+  reviewCycle   String
+  reviewer      String
+  rating        Float    @default(0)
+  comments      String   @default("")
+  createdAt     DateTime @default(now())
+
+  performance EmployeePerformance @relation(fields: [performanceId], references: [id], onDelete: Cascade)
+}
+
+model PerformanceFeedback {
+  id            Int      @id @default(autoincrement())
+  performanceId Int
+  feedbackBy    String
+  feedbackType  String
+  notes         String   @default("")
+  createdAt     DateTime @default(now())
+
+  performance EmployeePerformance @relation(fields: [performanceId], references: [id], onDelete: Cascade)
+}
+
+model SelfReview {
+  id               Int      @id @default(autoincrement())
+  performanceId    Int
+  achievements     String   @default("")
+  challenges       String   @default("")
+  skillsImproved   String   @default("")
+  trainingRequired String   @default("")
+  careerGoals      String   @default("")
+  selfRating       Float    @default(0)
+  createdAt        DateTime @default(now())
+
+  performance EmployeePerformance @relation(fields: [performanceId], references: [id], onDelete: Cascade)
+}
+
+model ManagerReview {
+  id                      Int      @id @default(autoincrement())
+  performanceId           Int
+  manager                 String
+  strengths               String   @default("")
+  improvementAreas        String   @default("")
+  performanceNotes        String   @default("")
+  promotionRecommendation String   @default("No")
+  appraisalRecommendation String   @default("No")
+  finalRating             Float    @default(0)
+  createdAt               DateTime @default(now())
+
+  performance EmployeePerformance @relation(fields: [performanceId], references: [id], onDelete: Cascade)
+}
+
+model PerformanceHistory {
+  id            Int      @id @default(autoincrement())
+  performanceId Int
+  action        String
+  actor         String
+  status        String
+  notes         String   @default("")
+  createdAt     DateTime @default(now())
+
+  performance EmployeePerformance @relation(fields: [performanceId], references: [id], onDelete: Cascade)
+}
+
+model PerformanceNotification {
+  id            Int      @id @default(autoincrement())
+  performanceId Int?
+  title         String
+  message       String
+  type          String
+  isRead        Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  performance EmployeePerformance? @relation(fields: [performanceId], references: [id], onDelete: Cascade)
+}
+
+model KPICategory {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String   @default("")
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  kpis KPI[]
+}
+
+model KPI {
+  id                    Int      @id @default(autoincrement())
+  employeeDbId           Int?
+  performanceId          Int?
+  categoryId             Int?
+  kpiId                  String   @unique
+  employeeCode           String   @default("")
+  employeeName           String
+  department             String
+  designation            String   @default("")
+  manager                String   @default("")
+  kpiCategory            String   @default("Custom KPI")
+  kpiName                String
+  kpiDescription         String   @default("")
+  targetValue            Float    @default(0)
+  achievedValue          Float    @default(0)
+  measurementUnit        String   @default("")
+  weightage              Float    @default(0)
+  achievementPercentage  Float    @default(0)
+  weightedScore          Float    @default(0)
+  kpiScore               Float    @default(0)
+  performanceLevel       String   @default("Average")
+  startDate              DateTime?
+  endDate                DateTime?
+  reviewCycle            String   @default("Monthly")
+  priority               String   @default("Medium")
+  status                 String   @default("Assigned")
+  comments               String   @default("")
+  managerComments        String   @default("")
+  employeeComments       String   @default("")
+  attachmentName         String   @default("")
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  employee      Employee? @relation(fields: [employeeDbId], references: [id], onDelete: SetNull)
+  performance   EmployeePerformance? @relation(fields: [performanceId], references: [id], onDelete: SetNull)
+  category      KPICategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  progress      KPIProgress[]
+  reviews       KPIReview[]
+  commentsList  KPIComment[]
+  attachments   KPIAttachment[]
+  history       KPIHistory[]
+  notifications KPINotification[]
+}
+
+model KPIProgress {
+  id              Int      @id @default(autoincrement())
+  kpiId            Int
+  achievedValue    Float    @default(0)
+  progressPercent  Float    @default(0)
+  comments         String   @default("")
+  createdAt        DateTime @default(now())
+
+  kpi KPI @relation(fields: [kpiId], references: [id], onDelete: Cascade)
+}
+
+model KPIReview {
+  id        Int      @id @default(autoincrement())
+  kpiId      Int
+  reviewer   String
+  rating     Float    @default(0)
+  notes      String   @default("")
+  createdAt DateTime @default(now())
+
+  kpi KPI @relation(fields: [kpiId], references: [id], onDelete: Cascade)
+}
+
+model KPIComment {
+  id        Int      @id @default(autoincrement())
+  kpiId      Int
+  commentBy String
+  comment   String
+  createdAt DateTime @default(now())
+
+  kpi KPI @relation(fields: [kpiId], references: [id], onDelete: Cascade)
+}
+
+model KPIAttachment {
+  id         Int      @id @default(autoincrement())
+  kpiId       Int
+  fileName    String
+  fileUrl     String
+  uploadedBy  String
+  createdAt   DateTime @default(now())
+
+  kpi KPI @relation(fields: [kpiId], references: [id], onDelete: Cascade)
+}
+
+model KPIHistory {
+  id        Int      @id @default(autoincrement())
+  kpiId      Int
+  action    String
+  actor     String
+  status    String
+  notes     String   @default("")
+  createdAt DateTime @default(now())
+
+  kpi KPI @relation(fields: [kpiId], references: [id], onDelete: Cascade)
+}
+
+model KPINotification {
+  id        Int      @id @default(autoincrement())
+  kpiId      Int?
+  title     String
+  message   String
+  type      String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  kpi KPI? @relation(fields: [kpiId], references: [id], onDelete: Cascade)
+}
+
+model FeedbackType {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String   @default("")
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  feedback ManagerFeedback[]
+}
+
+model ManagerFeedback {
+  id                       Int      @id @default(autoincrement())
+  performanceId            Int?
+  typeId                   Int?
+  feedbackId               String   @unique
+  employeeCode             String   @default("")
+  employeeName             String
+  employeeEmail            String   @default("")
+  department               String
+  designation              String   @default("")
+  manager                  String
+  reviewCycle              String   @default("")
+  feedbackType             String   @default("Performance Feedback")
+  strengths                String   @default("")
+  improvementAreas         String   @default("")
+  performanceNotes         String   @default("")
+  goalsAchieved            String   @default("")
+  pendingGoals             String   @default("")
+  trainingRequired         String   @default("")
+  promotionRecommendation  String   @default("No")
+  appraisalRecommendation  String   @default("No")
+  rating                   Float    @default(0)
+  status                   String   @default("Draft")
+  submittedDate            DateTime?
+  hrVisibility             Boolean  @default(true)
+  employeeVisibility       Boolean  @default(true)
+  comments                 String   @default("")
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+
+  performance      EmployeePerformance? @relation(fields: [performanceId], references: [id], onDelete: SetNull)
+  type             FeedbackType? @relation(fields: [typeId], references: [id], onDelete: SetNull)
+  commentsList     FeedbackComment[]
+  attachments      FeedbackAttachment[]
+  acknowledgements FeedbackAcknowledgement[]
+  history          FeedbackHistory[]
+  notifications    FeedbackNotification[]
+}
+
+model FeedbackComment {
+  id         Int      @id @default(autoincrement())
+  feedbackId Int
+  commentBy  String
+  comment    String
+  isHrOnly   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  feedback ManagerFeedback @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+}
+
+model FeedbackAttachment {
+  id         Int      @id @default(autoincrement())
+  feedbackId Int
+  fileName   String
+  fileUrl    String
+  uploadedBy String
+  createdAt  DateTime @default(now())
+
+  feedback ManagerFeedback @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+}
+
+model FeedbackAcknowledgement {
+  id              Int      @id @default(autoincrement())
+  feedbackId      Int
+  employeeComment String   @default("")
+  clarificationRequested Boolean @default(false)
+  status          String   @default("Acknowledged")
+  createdAt       DateTime @default(now())
+
+  feedback ManagerFeedback @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+}
+
+model FeedbackHistory {
+  id         Int      @id @default(autoincrement())
+  feedbackId Int
+  action     String
+  actor      String
+  status     String
+  notes      String   @default("")
+  createdAt  DateTime @default(now())
+
+  feedback ManagerFeedback @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+}
+
+model FeedbackNotification {
+  id         Int      @id @default(autoincrement())
+  feedbackId Int?
+  title      String
+  message    String
+  type       String
+  isRead     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  feedback ManagerFeedback? @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+}
+
+model ReviewCycle {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String   @default("")
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  reviews ReviewRating[]
+}
+
+model ReviewRating {
+  id                      Int      @id @default(autoincrement())
+  performanceId           Int?
+  cycleId                 Int?
+  reviewId                String   @unique
+  employeeCode            String   @default("")
+  employeeName            String
+  department              String   @default("")
+  designation             String   @default("")
+  manager                 String   @default("")
+  reviewCycle             String   @default("")
+  achievements            String   @default("")
+  goalsCompleted          String   @default("")
+  challengesFaced         String   @default("")
+  skillsImproved          String   @default("")
+  trainingRequired        String   @default("")
+  careerGoals             String   @default("")
+  selfRating              Float    @default(0)
+  employeeComments        String   @default("")
+  strengths               String   @default("")
+  improvementAreas        String   @default("")
+  kpiScore                Float    @default(0)
+  goalCompletionScore     Float    @default(0)
+  attendanceImpact        String   @default("")
+  attendanceScore         Float    @default(0)
+  behaviourRating         Float    @default(0)
+  productivityRating      Float    @default(0)
+  managerRating           Float    @default(0)
+  managerComments         String   @default("")
+  promotionRecommendation String   @default("No")
+  appraisalRecommendation String   @default("No")
+  hrAdjustment            Float    @default(0)
+  finalRating             Float    @default(0)
+  finalGrade              String   @default("")
+  hrComments              String   @default("")
+  status                  String   @default("Draft")
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  performance   EmployeePerformance? @relation(fields: [performanceId], references: [id], onDelete: SetNull)
+  cycle         ReviewCycle? @relation(fields: [cycleId], references: [id], onDelete: SetNull)
+  finalRatings  FinalRating[]
+  history       RatingHistory[]
+  comments      RatingComment[]
+  notifications RatingNotification[]
+}
+
+model FinalRating {
+  id                  Int      @id @default(autoincrement())
+  reviewId             Int
+  selfRating           Float    @default(0)
+  managerRating        Float    @default(0)
+  kpiScore             Float    @default(0)
+  goalCompletionScore  Float    @default(0)
+  attendanceScore      Float    @default(0)
+  hrAdjustment         Float    @default(0)
+  finalRating          Float    @default(0)
+  finalGrade           String
+  approvedBy           String   @default("")
+  createdAt            DateTime @default(now())
+
+  review ReviewRating @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+}
+
+model RatingHistory {
+  id        Int      @id @default(autoincrement())
+  reviewId  Int
+  action    String
+  actor     String
+  status    String
+  notes     String   @default("")
+  createdAt DateTime @default(now())
+
+  review ReviewRating @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+}
+
+model RatingComment {
+  id        Int      @id @default(autoincrement())
+  reviewId  Int
+  author    String
+  comment   String
+  isHrOnly  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  review ReviewRating @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+}
+
+model RatingNotification {
+  id        Int      @id @default(autoincrement())
+  reviewId  Int?
+  title     String
+  message   String
+  type      String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  review ReviewRating? @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+}
+
+model AppraisalCycle {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String   @default("")
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  reports AppraisalReport[]
+}
+
+model AppraisalReport {
+  id                       Int      @id @default(autoincrement())
+  performanceId            Int?
+  cycleId                  Int?
+  appraisalId              String   @unique
+  employeeCode             String   @default("")
+  employeeName             String
+  department               String   @default("")
+  designation              String   @default("")
+  manager                  String   @default("")
+  reviewCycle              String   @default("")
+  kpiScore                 Float    @default(0)
+  goalCompletionScore      Float    @default(0)
+  attendanceScore          Float    @default(0)
+  managerRating            Float    @default(0)
+  finalRating              Float    @default(0)
+  performanceGrade         String   @default("")
+  attendanceImpact         String   @default("")
+  managerFeedback          String   @default("")
+  selfReview               String   @default("")
+  promotionRecommendation  String   @default("No")
+  salaryRevisionPercent    Float    @default(0)
+  currentCtc               Float    @default(0)
+  recommendedCtc           Float    @default(0)
+  incrementAmount          Float    @default(0)
+  effectiveDate            DateTime?
+  financeApprovalStatus    String   @default("Pending")
+  hrComments               String   @default("")
+  status                   String   @default("Draft")
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+
+  performance    EmployeePerformance? @relation(fields: [performanceId], references: [id], onDelete: SetNull)
+  cycle          AppraisalCycle? @relation(fields: [cycleId], references: [id], onDelete: SetNull)
+  reviews        AppraisalReview[]
+  ratings        AppraisalRating[]
+  salaryRevision AppraisalSalaryRevision?
+  promotion      AppraisalPromotion?
+  approvals      AppraisalApproval[]
+  history        AppraisalHistory[]
+  notifications  AppraisalNotification[]
+}
+
+model AppraisalReview {
+  id          Int      @id @default(autoincrement())
+  appraisalId Int
+  reviewer    String
+  reviewType  String
+  comments    String   @default("")
+  createdAt   DateTime @default(now())
+
+  appraisal AppraisalReport @relation(fields: [appraisalId], references: [id], onDelete: Cascade)
+}
+
+model AppraisalRating {
+  id          Int      @id @default(autoincrement())
+  appraisalId Int
+  kpiScore    Float    @default(0)
+  goalScore   Float    @default(0)
+  attendanceScore Float @default(0)
+  managerRating Float   @default(0)
+  finalRating Float     @default(0)
+  performanceGrade String @default("")
+  createdAt   DateTime @default(now())
+
+  appraisal AppraisalReport @relation(fields: [appraisalId], references: [id], onDelete: Cascade)
+}
+
+model AppraisalSalaryRevision {
+  id                    Int      @id @default(autoincrement())
+  appraisalId            Int      @unique
+  currentCtc             Float    @default(0)
+  recommendedCtc         Float    @default(0)
+  revisionPercent        Float    @default(0)
+  incrementAmount        Float    @default(0)
+  effectiveDate          DateTime?
+  financeApprovalStatus  String   @default("Pending")
+  createdAt              DateTime @default(now())
+
+  appraisal AppraisalReport @relation(fields: [appraisalId], references: [id], onDelete: Cascade)
+}
+
+model AppraisalPromotion {
+  id                     Int      @id @default(autoincrement())
+  appraisalId             Int      @unique
+  currentDesignation      String   @default("")
+  recommendedDesignation  String   @default("")
+  promotionReason         String   @default("")
+  managerRecommendation   String   @default("No")
+  hrApprovalStatus        String   @default("Pending")
+  createdAt               DateTime @default(now())
+
+  appraisal AppraisalReport @relation(fields: [appraisalId], references: [id], onDelete: Cascade)
+}
+
+model AppraisalApproval {
+  id          Int      @id @default(autoincrement())
+  appraisalId Int
+  stage       String
+  approver    String
+  status      String
+  remarks     String   @default("")
+  createdAt   DateTime @default(now())
+
+  appraisal AppraisalReport @relation(fields: [appraisalId], references: [id], onDelete: Cascade)
+}
+
+model AppraisalHistory {
+  id          Int      @id @default(autoincrement())
+  appraisalId Int
+  action      String
+  actor       String
+  status      String
+  notes       String   @default("")
+  createdAt   DateTime @default(now())
+
+  appraisal AppraisalReport @relation(fields: [appraisalId], references: [id], onDelete: Cascade)
+}
+
+model AppraisalNotification {
+  id          Int      @id @default(autoincrement())
+  appraisalId Int?
+  title       String
+  message     String
+  type        String
+  isRead      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  appraisal AppraisalReport? @relation(fields: [appraisalId], references: [id], onDelete: Cascade)
+}
+
+model SalaryPayment {
+  id            Int      @id @default(autoincrement())
+  salarySlipId  Int      @unique
+  bankName      String
+  accountNumber String
+  transactionId String   @default("")
+  paymentDate   DateTime?
+  status        String   @default("Paid")
+  createdAt     DateTime @default(now())
+
+  salarySlip SalarySlip @relation(fields: [salarySlipId], references: [id], onDelete: Cascade)
+}
+
+model SalarySlipDownloadLog {
+  id           Int      @id @default(autoincrement())
+  salarySlipId Int
+  employeeId   Int
+  downloadedBy String
+  format       String
+  ipAddress    String   @default("")
+  createdAt    DateTime @default(now())
+
+  salarySlip SalarySlip @relation(fields: [salarySlipId], references: [id], onDelete: Cascade)
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+}
+
+model SalarySlipNotification {
+  id           Int      @id @default(autoincrement())
+  salarySlipId Int?
+  employeeId   Int
+  title        String
+  message      String
+  type         String
+  isRead       Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  salarySlip SalarySlip? @relation(fields: [salarySlipId], references: [id], onDelete: Cascade)
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+}
+
+model SalaryStructure {
+  id                Int      @id @default(autoincrement())
+  structureId       String   @unique
+  employeeId        Int?
+  employeeName      String
+  employeeCode      String
+  department        String
+  designation       String
+  employmentType    String
+  effectiveDate     DateTime
+  ctc               Float
+  basicSalary       Float    @default(0)
+  hra               Float    @default(0)
+  allowances        Float    @default(0)
+  bonus             Float    @default(0)
+  deductions        Float    @default(0)
+  employerPf        Float    @default(0)
+  employeePf        Float    @default(0)
+  esi               Float    @default(0)
+  professionalTax   Float    @default(0)
+  tds               Float    @default(0)
+  grossSalary       Float
+  totalEarnings     Float
+  totalDeductions   Float
+  netSalary         Float
+  remarks           String   @default("")
+  status            String   @default("Draft")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  employee      Employee? @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+  components    SalaryStructureComponent[]
+  benefits      SalaryBenefit[]
+  revisions     SalaryRevision[]
+  approvals     SalaryApproval[]
+  history       SalaryHistory[]
+  notifications SalaryNotification[]
+}
+
+model SalaryStructureComponent {
+  id                Int      @id @default(autoincrement())
+  salaryStructureId Int
+  name              String
+  type              String
+  amount            Float
+  taxable           Boolean  @default(true)
+  createdAt         DateTime @default(now())
+
+  salaryStructure SalaryStructure @relation(fields: [salaryStructureId], references: [id], onDelete: Cascade)
+}
+
+model SalaryBenefit {
+  id                Int      @id @default(autoincrement())
+  salaryStructureId Int
+  name              String
+  amount            Float
+  taxable           Boolean  @default(false)
+  createdAt         DateTime @default(now())
+
+  salaryStructure SalaryStructure @relation(fields: [salaryStructureId], references: [id], onDelete: Cascade)
+}
+
+model SalaryRevision {
+  id                Int      @id @default(autoincrement())
+  salaryStructureId Int
+  revisionId        String   @unique
+  previousCtc       Float
+  newCtc            Float
+  changePercentage  Float
+  effectiveDate     DateTime
+  reason            String
+  approvedBy        String   @default("")
+  status            String   @default("Pending")
+  createdAt         DateTime @default(now())
+
+  salaryStructure SalaryStructure @relation(fields: [salaryStructureId], references: [id], onDelete: Cascade)
+}
+
+model SalaryApproval {
+  id                Int      @id @default(autoincrement())
+  salaryStructureId Int
+  stage             String
+  status            String
+  actor             String   @default("")
+  comments          String   @default("")
+  createdAt         DateTime @default(now())
+
+  salaryStructure SalaryStructure @relation(fields: [salaryStructureId], references: [id], onDelete: Cascade)
+}
+
+model SalaryHistory {
+  id                Int      @id @default(autoincrement())
+  salaryStructureId Int
+  action            String
+  actor             String
+  status            String
+  notes             String   @default("")
+  createdAt         DateTime @default(now())
+
+  salaryStructure SalaryStructure @relation(fields: [salaryStructureId], references: [id], onDelete: Cascade)
+}
+
+model SalaryNotification {
+  id                Int      @id @default(autoincrement())
+  salaryStructureId Int?
+  title             String
+  message           String
+  type              String
+  isRead            Boolean  @default(false)
+  createdAt         DateTime @default(now())
+
+  salaryStructure SalaryStructure? @relation(fields: [salaryStructureId], references: [id], onDelete: Cascade)
+}
+
+model PayrollComponent {
+  id          Int      @id @default(autoincrement())
+  name        String
+  type        String
+  description String  @default("")
+  isActive    Boolean @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Timesheet {
+  id           Int      @id @default(autoincrement())
+  ownerId      Int
+  employeeId   Int?
+  date         DateTime
+  project      String
+  task         String
+  checkInTime  String
+  checkOutTime String
+  totalHours   Float
+  overtime     Float    @default(0)
+  status       String   @default("draft")
+  notes        String   @default("")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  owner    User      @relation(fields: [ownerId], references: [id])
+  employee Employee? @relation(fields: [employeeId], references: [id])
+
+  @@unique([ownerId, date])
+}
+
+model HelpDeskTicket {
+  id             Int      @id @default(autoincrement())
+  ticketNumber   String   @unique
+  employeeName   String
+  employeeCode   String
+  department     String
+  officeLocation String
+  category       String
+  priority       String
+  subject        String
+  description    String
+  assignedTo     String   @default("Help Desk Team")
+  status         String   @default("Open")
+  sla            String   @default("On Track")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  comments    TicketComment[]
+  attachments TicketAttachment[]
+  history     TicketHistory[]
+  ratings     TicketRating[]
+}
+
+model TicketComment {
+  id        Int      @id @default(autoincrement())
+  ticketId  Int
+  author    String
+  message   String
+  isInternal Boolean @default(false)
+  createdAt DateTime @default(now())
+
+  ticket HelpDeskTicket @relation(fields: [ticketId], references: [id])
+}
+
+model TicketAttachment {
+  id        Int      @id @default(autoincrement())
+  ticketId  Int
+  fileName  String
+  fileUrl   String
+  fileType  String   @default("attachment")
+  createdAt DateTime @default(now())
+
+  ticket HelpDeskTicket @relation(fields: [ticketId], references: [id])
+}
+
+model TicketCategory {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model TicketStatus {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  color     String   @default("#0f62fe")
+  createdAt DateTime @default(now())
+}
+
+model TicketPriority {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  color     String   @default("#0f62fe")
+  createdAt DateTime @default(now())
+}
+
+model KnowledgeBase {
+  id        Int      @id @default(autoincrement())
+  title     String
+  category  String
+  content   String
+  views     Int      @default(0)
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+}
+
+model FAQ {
+  id        Int      @id @default(autoincrement())
+  question  String
+  answer    String
+  category  String
+  createdAt DateTime @default(now())
+}
+
+model Announcement {
+  id        Int      @id @default(autoincrement())
+  title     String
+  message   String
+  type      String   @default("Company")
+  createdAt DateTime @default(now())
+}
+
+model SupportAgent {
+  id           Int      @id @default(autoincrement())
+  name         String
+  role         String
+  team         String
+  email        String
+  phone        String
+  extension    String
+  availability String   @default("Online")
+  photo        String   @default("")
+  createdAt    DateTime @default(now())
+}
+
+model TicketHistory {
+  id        Int      @id @default(autoincrement())
+  ticketId  Int
+  action    String
+  actor     String
+  notes     String   @default("")
+  createdAt DateTime @default(now())
+
+  ticket HelpDeskTicket @relation(fields: [ticketId], references: [id])
+}
+
+model TicketRating {
+  id          Int      @id @default(autoincrement())
+  ticketId    Int
+  rating      Int
+  feedback    String
+  recommended Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  ticket HelpDeskTicket @relation(fields: [ticketId], references: [id])
+}
+
+model Notification {
+  id               Int      @id @default(autoincrement())
+  employeeId       Int?
+  notificationId   String   @unique
+  title            String
+  message          String
+  fullMessage      String   @default("")
+  type             String
+  category         String   @default("System Alerts")
+  priority         String   @default("Medium")
+  status           String   @default("Unread")
+  isRead           Boolean  @default(false)
+  actionRequired   Boolean  @default(false)
+  relatedModule    String   @default("")
+  relatedRequestId String   @default("")
+  relatedUrl       String   @default("")
+  createdBy        String   @default("System")
+  archivedAt       DateTime?
+  deletedAt        DateTime?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  employee    Employee? @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  recipients  NotificationRecipient[]
+  history     NotificationHistory[]
+  actions     NotificationAction[]
+  attachments NotificationAttachment[]
+}
+
+model NotificationPreference {
+  id                 Int      @id @default(autoincrement())
+  employeeId         Int
+  category           String
+  emailNotifications Boolean  @default(true)
+  inAppNotifications Boolean  @default(true)
+  smsNotifications   Boolean  @default(false)
+  pushNotifications  Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, category])
+}
+
+model NotificationRecipient {
+  id             Int      @id @default(autoincrement())
+  notificationId Int
+  employeeId     Int
+  role           String   @default("employee")
+  status         String   @default("Unread")
+  isRead         Boolean  @default(false)
+  readAt         DateTime?
+  archivedAt     DateTime?
+  deletedAt      DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([notificationId, employeeId])
+}
+
+model NotificationHistory {
+  id             Int      @id @default(autoincrement())
+  notificationId Int
+  action         String
+  actor          String
+  notes          String   @default("")
+  createdAt      DateTime @default(now())
+
+  notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+}
+
+model NotificationTemplate {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  category  String
+  subject   String
+  body      String
+  priority  String   @default("Medium")
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model NotificationAction {
+  id             Int      @id @default(autoincrement())
+  notificationId Int
+  label          String
+  actionType     String
+  targetUrl      String   @default("")
+  status         String   @default("Pending")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+}
+
+model NotificationAttachment {
+  id             Int      @id @default(autoincrement())
+  notificationId Int
+  fileName       String
+  fileUrl        String   @default("")
+  fileType       String   @default("document")
+  fileSize       Int      @default(0)
+  createdAt      DateTime @default(now())
+
+  notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+}
+
+model Approval {
+  id              Int      @id @default(autoincrement())
+  requestId       String   @unique
+  employeeName    String
+  employeeCode    String
+  employeeEmail   String   @default("")
+  department      String
+  requestType     String
+  category        String
+  submittedDate   DateTime @default(now())
+  priority        String   @default("Medium")
+  currentApprover String
+  manager         String   @default("")
+  status          String   @default("Pending")
+  details         String
+  amount          Float?
+  startDate       DateTime?
+  endDate         DateTime?
+  days            Float?
+  reason          String   @default("")
+  leaveBalance    Float?
+  project         String   @default("")
+  hours           Float?
+  receipt         String   @default("")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  history       ApprovalHistory[]
+  comments      ApprovalComment[]
+  attachments   ApprovalAttachment[]
+  workflow      ApprovalWorkflow?
+  notifications ApprovalNotification[]
+}
+
+model ApprovalHistory {
+  id         Int      @id @default(autoincrement())
+  approvalId Int
+  action     String
+  actor      String
+  status     String
+  notes      String   @default("")
+  createdAt  DateTime @default(now())
+
+  approval Approval @relation(fields: [approvalId], references: [id])
+}
+
+model ApprovalComment {
+  id         Int      @id @default(autoincrement())
+  approvalId Int
+  author     String
+  message    String
+  createdAt  DateTime @default(now())
+
+  approval Approval @relation(fields: [approvalId], references: [id])
+}
+
+model ApprovalAttachment {
+  id         Int      @id @default(autoincrement())
+  approvalId Int
+  fileName   String
+  fileUrl    String
+  fileType   String   @default("document")
+  createdAt  DateTime @default(now())
+
+  approval Approval @relation(fields: [approvalId], references: [id])
+}
+
+model ApprovalWorkflow {
+  id         Int      @id @default(autoincrement())
+  approvalId Int      @unique
+  name       String
+  currentStage String  @default("Manager Approval")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  approval Approval @relation(fields: [approvalId], references: [id])
+  stages   ApprovalStage[]
+}
+
+model ApprovalStage {
+  id         Int      @id @default(autoincrement())
+  workflowId Int
+  name       String
+  approver   String
+  order      Int
+  status     String   @default("Pending")
+  completedAt DateTime?
+
+  workflow ApprovalWorkflow @relation(fields: [workflowId], references: [id])
+}
+
+model ApprovalNotification {
+  id         Int      @id @default(autoincrement())
+  approvalId Int?
+  title      String
+  message    String
+  type       String
+  isRead     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  approval Approval? @relation(fields: [approvalId], references: [id])
+}
+
+model LifeEvent {
+  id              Int      @id @default(autoincrement())
+  requestId       String   @unique
+  employeeName    String
+  employeeCode    String
+  employeeEmail   String   @default("")
+  department      String
+  eventType       String
+  eventDate       DateTime
+  description     String
+  requiredDocuments String  @default("")
+  currentApprover String   @default("HR Team")
+  status          String   @default("Pending")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  documents     LifeEventDocument[]
+  comments      LifeEventComment[]
+  history       LifeEventHistory[]
+  approvals     LifeEventApproval[]
+  notifications LifeEventNotification[]
+}
+
+model LifeEventDocument {
+  id          Int      @id @default(autoincrement())
+  lifeEventId Int
+  fileName    String
+  fileUrl     String
+  fileType    String   @default("document")
+  uploadedBy  String
+  createdAt   DateTime @default(now())
+
+  lifeEvent LifeEvent @relation(fields: [lifeEventId], references: [id])
+}
+
+model LifeEventComment {
+  id          Int      @id @default(autoincrement())
+  lifeEventId Int
+  author      String
+  message     String
+  createdAt   DateTime @default(now())
+
+  lifeEvent LifeEvent @relation(fields: [lifeEventId], references: [id])
+}
+
+model LifeEventHistory {
+  id          Int      @id @default(autoincrement())
+  lifeEventId Int
+  action      String
+  actor       String
+  status      String
+  notes       String   @default("")
+  createdAt   DateTime @default(now())
+
+  lifeEvent LifeEvent @relation(fields: [lifeEventId], references: [id])
+}
+
+model LifeEventApproval {
+  id          Int      @id @default(autoincrement())
+  lifeEventId Int
+  approver    String
+  stage       String
+  status      String   @default("Pending")
+  comments    String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  lifeEvent LifeEvent @relation(fields: [lifeEventId], references: [id])
+}
+
+model LifeEventNotification {
+  id          Int      @id @default(autoincrement())
+  lifeEventId Int?
+  title       String
+  message     String
+  type        String
+  isRead      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  lifeEvent LifeEvent? @relation(fields: [lifeEventId], references: [id])
+}
+
+model LeaveRequest {
+  id               Int      @id @default(autoincrement())
+  requestId        String   @unique
+  employeeName     String
+  employeeCode     String
+  employeeEmail    String   @default("")
+  department       String
+  designation      String   @default("")
+  manager          String
+  leaveType        String
+  startDate        DateTime
+  endDate          DateTime
+  totalDays        Float
+  halfDayOption    String   @default("None")
+  halfDayPart      String   @default("")
+  reason           String
+  emergencyContact String   @default("")
+  handoverPerson   String   @default("")
+  handoverNotes    String   @default("")
+  attachmentUrl    String   @default("")
+  medicalCertificateUrl String @default("")
+  contactDuringLeave String @default("")
+  addressDuringLeave String @default("")
+  payrollImpact    String   @default("No payroll impact")
+  commentsText     String   @default("")
+  currentApprover  String
+  status           String   @default("Pending")
+  location         String   @default("Head Office")
+  priority         String   @default("Medium")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  approvals     LeaveApproval[]
+  history       LeaveHistory[]
+  attachments   LeaveAttachment[]
+  comments      LeaveComment[]
+  notifications LeaveNotification[]
+}
+
+model TeamLeaveCalendar {
+  id           Int      @id @default(autoincrement())
+  employeeName String
+  employeeCode String
+  department   String
+  leaveType    String
+  startDate    DateTime
+  endDate      DateTime
+  status       String   @default("Approved")
+  createdAt    DateTime @default(now())
+}
+
+model LeaveCalendar {
+  id           Int      @id @default(autoincrement())
+  employeeCode String
+  employeeName String
+  leaveType    String
+  startDate    DateTime
+  endDate      DateTime
+  status       String
+  source       String   @default("Employee")
+  createdAt    DateTime @default(now())
+}
+
+model LeaveReport {
+  id                 Int      @id @default(autoincrement())
+  reportId           String   @unique
+  employeeName       String
+  employeeCode       String
+  employeeEmail      String   @default("")
+  department         String
+  designation        String
+  manager            String
+  leaveType          String
+  startDate          DateTime
+  endDate            DateTime
+  totalDays          Float
+  leaveBalance       Float
+  currentApprover    String
+  leaveStatus        String   @default("Pending")
+  lopDays            Float    @default(0)
+  approvalTimeline   String   @default("")
+  approverComments   String   @default("")
+  attachments        String   @default("")
+  medicalCertificate String   @default("")
+  payrollImpact      String   @default("")
+  statusHistory      String   @default("")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  exports       LeaveReportExport[]
+  downloadLogs  LeaveReportDownloadLog[]
+  notifications LeaveReportNotification[]
+}
+
+model LeaveReportExport {
+  id            Int      @id @default(autoincrement())
+  leaveReportId Int?
+  format        String
+  exportedBy    String
+  ipAddress     String   @default("")
+  createdAt     DateTime @default(now())
+
+  leaveReport LeaveReport? @relation(fields: [leaveReportId], references: [id], onDelete: Cascade)
+}
+
+model LeaveReportDownloadLog {
+  id            Int      @id @default(autoincrement())
+  leaveReportId Int?
+  format        String
+  downloadedBy  String
+  ipAddress     String   @default("")
+  device        String   @default("")
+  createdAt     DateTime @default(now())
+
+  leaveReport LeaveReport? @relation(fields: [leaveReportId], references: [id], onDelete: Cascade)
+}
+
+model LeaveReportNotification {
+  id            Int      @id @default(autoincrement())
+  leaveReportId Int?
+  title         String
+  message       String
+  type          String
+  isRead        Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  leaveReport LeaveReport? @relation(fields: [leaveReportId], references: [id], onDelete: Cascade)
+}
+
+model DepartmentWiseReport {
+  id                 Int      @id @default(autoincrement())
+  departmentCode     String   @unique
+  departmentName     String
+  departmentHead     String
+  location           String
+  totalEmployees     Int      @default(0)
+  activeEmployees    Int      @default(0)
+  inactiveEmployees  Int      @default(0)
+  presentToday       Int      @default(0)
+  absentToday        Int      @default(0)
+  onLeave            Int      @default(0)
+  averageAttendance  Float    @default(0)
+  payrollCost        Float    @default(0)
+  openPositions      Int      @default(0)
+  performanceScore   Float    @default(0)
+  pendingApprovals   Int      @default(0)
+  employeeStatus     String   @default("Active")
+  reportType         String   @default("Department Employee Report")
+  employeeList       String   @default("")
+  attendanceSummary  String   @default("")
+  leaveSummary       String   @default("")
+  payrollSummary     String   @default("")
+  recruitmentSummary String   @default("")
+  performanceSummary String   @default("")
+  approvalSummary    String   @default("")
+  monthlyTrends      String   @default("")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  exports       DepartmentReportExport[]
+  downloadLogs  DepartmentReportDownloadLog[]
+  notifications DepartmentReportNotification[]
+}
+
+model DepartmentReportExport {
+  id                     Int      @id @default(autoincrement())
+  departmentWiseReportId Int?
+  format                 String
+  action                 String   @default("export")
+  exportedBy             String
+  ipAddress              String   @default("")
+  createdAt              DateTime @default(now())
+
+  departmentWiseReport DepartmentWiseReport? @relation(fields: [departmentWiseReportId], references: [id], onDelete: Cascade)
+}
+
+model DepartmentReportDownloadLog {
+  id                     Int      @id @default(autoincrement())
+  departmentWiseReportId Int?
+  format                 String
+  action                 String   @default("download")
+  downloadedBy           String
+  ipAddress              String   @default("")
+  device                 String   @default("")
+  createdAt              DateTime @default(now())
+
+  departmentWiseReport DepartmentWiseReport? @relation(fields: [departmentWiseReportId], references: [id], onDelete: Cascade)
+}
+
+model DepartmentReportNotification {
+  id                     Int      @id @default(autoincrement())
+  departmentWiseReportId Int?
+  title                  String
+  message                String
+  type                   String
+  isRead                 Boolean  @default(false)
+  createdAt              DateTime @default(now())
+
+  departmentWiseReport DepartmentWiseReport? @relation(fields: [departmentWiseReportId], references: [id], onDelete: Cascade)
+}
+
+model ExportHistory {
+  id          Int      @id @default(autoincrement())
+  reportName  String
+  module      String
+  generatedBy String
+  format      String
+  fileSize    String   @default("")
+  status      String   @default("Completed")
+  action      String   @default("export")
+  ipAddress   String   @default("")
+  createdAt   DateTime @default(now())
+
+  downloadLogs DownloadLog[]
+}
+
+model ScheduledExport {
+  id             Int      @id @default(autoincrement())
+  reportName     String
+  frequency      String
+  nextRun        DateTime
+  emailRecipient String
+  status         String   @default("Active")
+  createdBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model ExportNotification {
+  id        Int      @id @default(autoincrement())
+  title     String
+  message   String
+  type      String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model ReportTemplate {
+  id           Int      @id @default(autoincrement())
+  templateCode String   @unique
+  reportName   String
+  module       String
+  reportType   String
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model DownloadLog {
+  id              Int      @id @default(autoincrement())
+  exportHistoryId Int?
+  fileName        String
+  userName        String
+  format          String
+  downloaded      Int      @default(1)
+  status          String   @default("Downloaded")
+  ipAddress       String   @default("")
+  createdAt       DateTime @default(now())
+
+  exportHistory ExportHistory? @relation(fields: [exportHistoryId], references: [id], onDelete: Cascade)
+}
+
+model Role {
+  id          Int      @id @default(autoincrement())
+  roleCode    String   @unique
+  name        String   @unique
+  description String   @default("")
+  roleType    String   @default("Custom")
+  status      String   @default("Active")
+  remarks     String   @default("")
+  createdBy   String   @default("System")
+  updatedBy   String   @default("System")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  permissions RolePermission[]
+  userRoles   UserRole[]
+  requests    AccessRequest[]
+}
+
+model Permission {
+  id          Int      @id @default(autoincrement())
+  code        String   @unique
+  name        String
+  description String   @default("")
+  createdAt   DateTime @default(now())
+
+  roles RolePermission[]
+}
+
+model RolePermission {
+  id           Int      @id @default(autoincrement())
+  roleId       Int
+  permissionId Int
+  moduleName   String
+  canView      Boolean  @default(false)
+  canCreate    Boolean  @default(false)
+  canEdit      Boolean  @default(false)
+  canDelete    Boolean  @default(false)
+  canApprove   Boolean  @default(false)
+  canReject    Boolean  @default(false)
+  canExport    Boolean  @default(false)
+  canImport    Boolean  @default(false)
+  canDownload  Boolean  @default(false)
+  canPrint     Boolean  @default(false)
+  fullAccess   Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId, moduleName])
+}
+
+model UserRole {
+  id         Int      @id @default(autoincrement())
+  userId     Int?
+  employeeId String   @default("")
+  roleId     Int
+  assignedBy String
+  status     String   @default("Active")
+  permissions Json?
+  assignedAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role  @relation(fields: [roleId], references: [id], onDelete: Cascade)
+}
+
+model AccessRequest {
+  id        Int      @id @default(autoincrement())
+  requestId String   @unique
+  employeeName String
+  requestedRoleId Int?
+  requestedRoleName String
+  reason    String
+  status    String   @default("Pending")
+  approver  String   @default("")
+  requestedAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  requestedRole Role? @relation(fields: [requestedRoleId], references: [id], onDelete: SetNull)
+}
+
+model PermissionAuditLog {
+  id            Int      @id @default(autoincrement())
+  changedBy     String
+  whatChanged   String
+  oldPermission String   @default("")
+  newPermission String   @default("")
+  ipAddress     String   @default("")
+  device        String   @default("")
+  moduleAffected String  @default("")
+  createdAt     DateTime @default(now())
+}
+
+model AccessLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  action    String
+  module    String
+  status    String
+  ipAddress String   @default("")
+  device    String   @default("")
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
+
+model UserAccessStatus {
+  id        Int      @id @default(autoincrement())
+  userId    Int?     @unique
+  employeeId String  @default("")
+  status    String   @default("Active")
+  reason    String   @default("")
+  updatedBy String   @default("")
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ModulePermission {
+  id          Int      @id @default(autoincrement())
+  moduleName  String
+  permission  String
+  description String   @default("")
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  @@unique([moduleName, permission])
+}
+
+model LeaveBalance {
+  id           Int      @id @default(autoincrement())
+  employeeCode String
+  employeeName String
+  leaveType    String
+  allocated    Float
+  used         Float    @default(0)
+  remaining    Float
+  pending      Float    @default(0)
+  updatedAt    DateTime @updatedAt
+  createdAt    DateTime @default(now())
+
+  @@unique([employeeCode, leaveType])
+}
+
+model LeaveType {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  isPaid    Boolean  @default(true)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model LeaveApproval {
+  id             Int      @id @default(autoincrement())
+  leaveRequestId Int
+  approver       String
+  stage          String
+  status         String   @default("Pending")
+  comments       String   @default("")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  leaveRequest LeaveRequest @relation(fields: [leaveRequestId], references: [id])
+}
+
+model LeaveHistory {
+  id             Int      @id @default(autoincrement())
+  leaveRequestId Int
+  action         String
+  actor          String
+  status         String
+  notes          String   @default("")
+  createdAt      DateTime @default(now())
+
+  leaveRequest LeaveRequest @relation(fields: [leaveRequestId], references: [id])
+}
+
+model AttendanceCorrection {
+  id             Int      @id @default(autoincrement())
+  requestId      String?  @unique
+  employeeId     Int?
+  employeeName   String
+  employeeCode   String
+  department     String   @default("")
+  date           DateTime
+  issue          String
+  correctionType String   @default("")
+  currentTime    String   @default("")
+  requestedTime  String   @default("")
+  reason         String
+  attachmentUrl  String   @default("")
+  status         String   @default("Pending")
+  approver       String
+  approvalStage  String   @default("Manager Approval")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  employee  Employee? @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  approvals AttendanceApproval[]
+  history   AttendanceHistory[]
+}
+
+model Holiday {
+  id        Int      @id @default(autoincrement())
+  name      String
+  date      DateTime
+  type      String
+  location  String   @default("All")
+  createdAt DateTime @default(now())
+}
+
+model LeaveAttachment {
+  id             Int      @id @default(autoincrement())
+  leaveRequestId Int
+  fileName       String
+  fileUrl        String
+  fileType       String   @default("document")
+  uploadedBy     String
+  createdAt      DateTime @default(now())
+
+  leaveRequest LeaveRequest @relation(fields: [leaveRequestId], references: [id])
+}
+
+model LeaveComment {
+  id             Int      @id @default(autoincrement())
+  leaveRequestId Int
+  author         String
+  message        String
+  createdAt      DateTime @default(now())
+
+  leaveRequest LeaveRequest @relation(fields: [leaveRequestId], references: [id])
+}
+
+model LeaveNotification {
+  id             Int      @id @default(autoincrement())
+  leaveRequestId Int?
+  title          String
+  message        String
+  type           String
+  isRead         Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  leaveRequest LeaveRequest? @relation(fields: [leaveRequestId], references: [id])
+}
+
+model EmployeeReport {
+  id              Int      @id @default(autoincrement())
+  reportNumber    String   @unique
+  employeeCode    String
+  employeeName    String
+  employeeEmail   String   @default("")
+  department      String
+  designation     String
+  manager         String
+  location        String
+  joiningDate     DateTime
+  employmentType  String
+  status          String   @default("Active")
+  email           String
+  phone           String
+  attendanceSummary String @default("")
+  leaveSummary    String   @default("")
+  payrollSummary  String   @default("")
+  performanceSummary String @default("")
+  documents       String   @default("")
+  assets          String   @default("")
+  trainingDetails String   @default("")
+  historyNotes    String   @default("")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  exports       ReportExport[]
+  history       ReportHistory[]
+  notifications ReportNotification[]
+  employeeReportExports EmployeeReportExport[]
+  employeeReportDownloadLogs EmployeeReportDownloadLog[]
+  employeeReportNotifications EmployeeReportNotification[]
+}
+
+model AttendanceReport {
+  id                Int      @id @default(autoincrement())
+  reportId          String   @unique
+  employeeName      String
+  employeeCode      String
+  employeeEmail     String   @default("")
+  department        String
+  designation       String
+  manager           String
+  location          String
+  dateMonth         String
+  shift             String
+  presentDays       Int      @default(0)
+  absentDays        Int      @default(0)
+  leaveDays         Int      @default(0)
+  lateMarks         Int      @default(0)
+  halfDays          Int      @default(0)
+  overtimeHours     Float    @default(0)
+  attendancePercent Float    @default(0)
+  attendanceStatus  String   @default("Present")
+  workMode          String   @default("Office")
+  dailyBreakdown    String   @default("")
+  punchDetails      String   @default("")
+  breakLogs         String   @default("")
+  leaveImpact       String   @default("")
+  gpsDetails        String   @default("")
+  payrollImpact     String   @default("")
+  approvalHistory   String   @default("")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  exports       AttendanceReportExport[]
+  downloadLogs  AttendanceReportDownloadLog[]
+  notifications AttendanceReportNotification[]
+}
+
+model AttendanceReportExport {
+  id                 Int      @id @default(autoincrement())
+  attendanceReportId Int?
+  format             String
+  exportedBy         String
+  ipAddress          String   @default("")
+  createdAt          DateTime @default(now())
+
+  attendanceReport AttendanceReport? @relation(fields: [attendanceReportId], references: [id], onDelete: Cascade)
+}
+
+model AttendanceReportDownloadLog {
+  id                 Int      @id @default(autoincrement())
+  attendanceReportId Int?
+  format             String
+  downloadedBy       String
+  ipAddress          String   @default("")
+  device             String   @default("")
+  createdAt          DateTime @default(now())
+
+  attendanceReport AttendanceReport? @relation(fields: [attendanceReportId], references: [id], onDelete: Cascade)
+}
+
+model AttendanceReportNotification {
+  id                 Int      @id @default(autoincrement())
+  attendanceReportId Int?
+  title              String
+  message            String
+  type               String
+  isRead             Boolean  @default(false)
+  createdAt          DateTime @default(now())
+
+  attendanceReport AttendanceReport? @relation(fields: [attendanceReportId], references: [id], onDelete: Cascade)
+}
+
+model DailyAttendance {
+  id                Int      @id @default(autoincrement())
+  employeeCode      String
+  employeeName      String
+  department        String
+  date              DateTime
+  shift             String
+  status            String
+  checkIn           String   @default("")
+  checkOut          String   @default("")
+  overtimeHours     Float    @default(0)
+  attendancePercent Float    @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model MonthlyAttendance {
+  id                Int      @id @default(autoincrement())
+  employeeCode      String
+  employeeName      String
+  department        String
+  month             String
+  year              Int
+  presentDays       Int      @default(0)
+  absentDays        Int      @default(0)
+  leaveDays         Int      @default(0)
+  lateMarks         Int      @default(0)
+  halfDays          Int      @default(0)
+  overtimeHours     Float    @default(0)
+  attendancePercent Float    @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model ReportCategory {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String   @default("")
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
+model ReportSchedule {
+  id          Int      @id @default(autoincrement())
+  name        String
+  frequency   String
+  recipients  String
+  status      String   @default("Active")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ReportExport {
+  id              Int      @id @default(autoincrement())
+  employeeReportId Int?
+  exportType      String
+  fileName        String
+  requestedBy     String
+  createdAt       DateTime @default(now())
+
+  employeeReport EmployeeReport? @relation(fields: [employeeReportId], references: [id])
+}
+
+model ReportHistory {
+  id              Int      @id @default(autoincrement())
+  employeeReportId Int
+  action          String
+  actor           String
+  notes           String   @default("")
+  createdAt       DateTime @default(now())
+
+  employeeReport EmployeeReport @relation(fields: [employeeReportId], references: [id])
+}
+
+model ReportNotification {
+  id              Int      @id @default(autoincrement())
+  employeeReportId Int?
+  title           String
+  message         String
+  type            String
+  isRead          Boolean  @default(false)
+  createdAt       DateTime @default(now())
+
+  employeeReport EmployeeReport? @relation(fields: [employeeReportId], references: [id])
+}
+
+model EmployeeReportExport {
+  id               Int      @id @default(autoincrement())
+  employeeReportId Int?
+  format           String
+  exportedBy       String
+  ipAddress        String   @default("")
+  createdAt        DateTime @default(now())
+
+  employeeReport EmployeeReport? @relation(fields: [employeeReportId], references: [id], onDelete: Cascade)
+}
+
+model EmployeeReportDownloadLog {
+  id               Int      @id @default(autoincrement())
+  employeeReportId Int?
+  format           String
+  downloadedBy     String
+  ipAddress        String   @default("")
+  device           String   @default("")
+  createdAt        DateTime @default(now())
+
+  employeeReport EmployeeReport? @relation(fields: [employeeReportId], references: [id], onDelete: Cascade)
+}
+
+model EmployeeReportNotification {
+  id               Int      @id @default(autoincrement())
+  employeeReportId Int?
+  title            String
+  message          String
+  type             String
+  isRead           Boolean  @default(false)
+  createdAt        DateTime @default(now())
+
+  employeeReport EmployeeReport? @relation(fields: [employeeReportId], references: [id], onDelete: Cascade)
+}
+
+model Designation {
+  id         Int      @id @default(autoincrement())
+  name       String   @unique
+  department String   @default("")
+  status     String   @default("active")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model ServiceCard {
+  id                   Int      @id @default(autoincrement())
+  employeeId           String   @unique
+  employeeName         String
+  employeePhoto        String   @default("")
+  department           String
+  designation          String
+  reportingManager     String
+  workLocation         String
+  employmentType       String
+  dateOfJoining        DateTime
+  employeeStatus       String   @default("Active")
+  officialEmail        String
+  phoneNumber          String
+  dateOfBirth          DateTime?
+  gender               String   @default("")
+  bloodGroup           String   @default("")
+  maritalStatus        String   @default("")
+  nationality          String   @default("")
+  address              String   @default("")
+  emergencyContact     String   @default("")
+  grade                String   @default("")
+  shift                String   @default("")
+  hrManager            String   @default("")
+  totalServicePeriod   String   @default("")
+  currentRoleDuration  String   @default("")
+  leaveBalance         String   @default("")
+  attendancePercentage String   @default("")
+  pendingRequests      Int      @default(0)
+  completedTrainings   Int      @default(0)
+  assetsAssigned       Int      @default(0)
+  documentsAvailable   Int      @default(0)
+  presentDays          Int      @default(0)
+  absentDays           Int      @default(0)
+  lateCheckIns         Int      @default(0)
+  earlyCheckOuts       Int      @default(0)
+  overtime             String   @default("")
+  monthlyAttendance    String   @default("")
+  casualLeave          String   @default("")
+  sickLeave            String   @default("")
+  annualLeave          String   @default("")
+  compOff              String   @default("")
+  usedLeaves           String   @default("")
+  remainingLeaves      String   @default("")
+  currentCtc           String   @default("")
+  basicSalary          String   @default("")
+  allowances           String   @default("")
+  deductions           String   @default("")
+  netSalary            String   @default("")
+  lastSalaryProcessed  String   @default("")
+  latestRating         String   @default("")
+  reviewCycle          String   @default("")
+  goalsCompleted       String   @default("")
+  managerFeedback      String   @default("")
+  appraisalStatus      String   @default("")
+  qrCode               String   @default("")
+  barcode              String   @default("")
+  employeeSignature    String   @default("")
+  hrSignature          String   @default("")
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  histories     ServiceHistory[]
+  documents     EmployeeDocument[]
+  assets        EmployeeAsset[]
+  trainings     EmployeeTraining[]
+  requests      EmployeeServiceRequest[]
+  auditLogs     ServiceCardHistory[]
+  notifications ServiceCardNotification[]
+}
+
+model ServiceHistory {
+  id            Int      @id @default(autoincrement())
+  serviceCardId Int
+  date          DateTime
+  eventType     String
+  department    String
+  designation   String
+  manager       String
+  location      String
+  status        String
+  remarks       String   @default("")
+  createdAt     DateTime @default(now())
+
+  serviceCard ServiceCard @relation(fields: [serviceCardId], references: [id])
+}
+
+model EmployeeDocument {
+  id            Int      @id @default(autoincrement())
+  serviceCardId Int?
+  profileId     Int?
+  documentType  String
+  fileName      String
+  fileUrl       String   @default("")
+  fileSize      Int      @default(0)
+  mimeType      String   @default("")
+  documentNumber String  @default("")
+  status        String   @default("Available")
+  expiryDate    DateTime?
+  uploadedBy    String   @default("System")
+  createdAt     DateTime @default(now())
+
+  serviceCard ServiceCard? @relation(fields: [serviceCardId], references: [id])
+  profile     EmployeeProfile? @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
+
+model EmployeeAsset {
+  id            Int       @id @default(autoincrement())
+  serviceCardId Int
+  assetCode     String
+  assetType     String
+  assetName     String
+  serialNumber  String
+  assignedDate  DateTime
+  status        String    @default("Assigned")
+  returnDate    DateTime?
+  createdAt     DateTime  @default(now())
+
+  serviceCard ServiceCard @relation(fields: [serviceCardId], references: [id])
+}
+
+model EmployeeTraining {
+  id             Int      @id @default(autoincrement())
+  serviceCardId  Int
+  trainingName   String
+  provider       String
+  completionDate DateTime
+  certificate    String
+  status         String   @default("Completed")
+  createdAt      DateTime @default(now())
+
+  serviceCard ServiceCard @relation(fields: [serviceCardId], references: [id])
+}
+
+model EmployeeServiceRequest {
+  id            Int      @id @default(autoincrement())
+  serviceCardId Int
+  requestType   String
+  title         String
+  status        String   @default("Pending")
+  priority      String   @default("Medium")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  serviceCard ServiceCard @relation(fields: [serviceCardId], references: [id])
+}
+
+model ServiceCardHistory {
+  id            Int      @id @default(autoincrement())
+  serviceCardId Int
+  action        String
+  actor         String
+  notes         String   @default("")
+  createdAt     DateTime @default(now())
+
+  serviceCard ServiceCard @relation(fields: [serviceCardId], references: [id])
+}
+
+model ServiceCardNotification {
+  id            Int      @id @default(autoincrement())
+  serviceCardId Int?
+  title         String
+  message       String
+  type          String
+  isRead        Boolean  @default(false)
+  emailSent     Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  serviceCard ServiceCard? @relation(fields: [serviceCardId], references: [id])
+}
+
+model CompanyProfile {
+  id                Int      @id @default(autoincrement())
+  companyName       String
+  legalName         String   @default("")
+  companyCode       String   @default("")
+  industryType      String   @default("")
+  companyType       String   @default("")
+  foundedYear       String   @default("")
+  website           String   @default("")
+  companyEmail      String   @default("")
+  companyPhone      String   @default("")
+  alternatePhone    String   @default("")
+  companyAddress    String   @default("")
+  city              String   @default("")
+  state             String   @default("")
+  country           String   @default("")
+  pinCode           String   @default("")
+  status            String   @default("Active")
+  profileCompletion Int      @default(0)
+  pendingUpdates    Int      @default(0)
+  documentsUploaded Int      @default(0)
+  lastUpdated       String   @default("")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model CompanyBranding {
+  id                Int      @id @default(autoincrement())
+  logoUrl           String   @default("")
+  faviconUrl        String   @default("")
+  letterheadLogoUrl String   @default("")
+  primaryColor      String   @default("#0f62fe")
+  secondaryColor    String   @default("#2f5597")
+  companyTagline    String   @default("")
+  footerText        String   @default("")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model CompanyLegalDetail {
+  id                       Int      @id @default(autoincrement())
+  cinNumber                String   @default("")
+  gstNumber                String   @default("")
+  panNumber                String   @default("")
+  tanNumber                String   @default("")
+  pfRegistrationNumber     String   @default("")
+  esiRegistrationNumber    String   @default("")
+  professionalTaxNumber    String   @default("")
+  shopsEstablishmentNumber String   @default("")
+  msmeNumber               String   @default("")
+  registrationCertificateUrl String @default("")
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+}
+
+model CompanyContact {
+  id          Int      @id @default(autoincrement())
+  name        String
+  designation String   @default("")
+  department  String   @default("")
+  email       String   @default("")
+  phone       String   @default("")
+  contactType String   @default("HR Contact")
+  status      String   @default("Active")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model CompanyDocument {
+  id           Int      @id @default(autoincrement())
+  documentType String
+  fileName     String
+  fileUrl      String   @default("")
+  fileSize     String   @default("")
+  status       String   @default("Available")
+  uploadedBy   String   @default("System")
+  uploadedDate String   @default("")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model CompanyPolicySetting {
+  id                 Int      @id @default(autoincrement())
+  workingDays        String   @default("")
+  workingHours       String   @default("")
+  weeklyOff          String   @default("")
+  leaveYearStart     String   @default("")
+  payrollCycle       String   @default("")
+  attendancePolicy   String   @default("")
+  noticePeriodPolicy String   @default("")
+  probationPeriod    String   @default("")
+  holidayCalendar    String   @default("")
+  timezone           String   @default("")
+  currency           String   @default("")
+  dateFormat         String   @default("")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model CompanyProfileHistory {
+  id             Int      @id @default(autoincrement())
+  fieldChanged   String
+  oldValue       String   @default("")
+  newValue       String   @default("")
+  changedBy      String   @default("System")
+  approvalStatus String   @default("Pending")
+  ipAddress      String   @default("")
+  device         String   @default("")
+  createdAt      DateTime @default(now())
+}
+
+model CompanyProfileApproval {
+  id            Int      @id @default(autoincrement())
+  title         String
+  requestedBy   String   @default("")
+  status        String   @default("Pending")
+  requestedDate String   @default("")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model CompanyNotification {
+  id        Int      @id @default(autoincrement())
+  title     String
+  message   String   @default("")
+  type      String   @default("Info")
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Branch {
+  id               Int      @id @default(autoincrement())
+  branchId         String   @unique
+  branchName       String
+  branchCode       String   @unique
+  branchType       String
+  branchManager    String   @default("")
+  email            String   @default("")
+  phoneNumber      String   @default("")
+  address          String   @default("")
+  city             String   @default("")
+  state            String   @default("")
+  country          String   @default("India")
+  pinCode          String   @default("")
+  latitude         String   @default("")
+  longitude        String   @default("")
+  officeRadius     Int      @default(250)
+  timezone         String   @default("Asia/Kolkata")
+  workingDays      String   @default("Monday to Friday")
+  shift            String   @default("General")
+  holidayCalendar  String   @default("India 2026")
+  status           String   @default("Active")
+  remarks          String   @default("")
+  employees        Int      @default(0)
+  geofenceEnabled  Boolean  @default(true)
+  pendingUpdates   Int      @default(0)
+  attendancePolicy String   @default("")
+  leavePolicy      String   @default("")
+  shiftPolicy      String   @default("")
+  payrollLocation  String   @default("")
+  weeklyOff        String   @default("")
+  workFromHomeRule String   @default("")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  workSites     WorkSite[]
+  managers      BranchManager[]
+  employeesList BranchEmployee[]
+  policies      BranchPolicy[]
+  geofences     BranchGeofence[]
+  holidays      BranchHolidayCalendar[]
+  history       BranchHistory[]
+  notifications BranchNotification[]
+}
+
+model WorkSite {
+  id                Int      @id @default(autoincrement())
+  branchId          Int?
+  workSiteName      String
+  siteCode          String   @unique
+  siteManager       String   @default("")
+  location          String   @default("")
+  assignedEmployees Int      @default(0)
+  attendanceAllowed Boolean  @default(true)
+  geofenceStatus    String   @default("Enabled")
+  status            String   @default("Active")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  branch Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+}
+
+model BranchManager {
+  id          Int      @id @default(autoincrement())
+  branchId    Int?
+  managerName String
+  email       String   @default("")
+  phone       String   @default("")
+  status      String   @default("Active")
+  assignedAt  DateTime @default(now())
+
+  branch Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+}
+
+model BranchEmployee {
+  id            Int      @id @default(autoincrement())
+  branchId      Int?
+  employeeName  String
+  employeeId    String
+  department    String   @default("")
+  designation   String   @default("")
+  currentBranch String   @default("")
+  newBranch     String   @default("")
+  effectiveDate String   @default("")
+  status        String   @default("Assigned")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  branch Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+}
+
+model BranchPolicy {
+  id               Int      @id @default(autoincrement())
+  branchId         Int?
+  attendancePolicy String   @default("")
+  leavePolicy      String   @default("")
+  holidayCalendar  String   @default("")
+  shiftPolicy      String   @default("")
+  payrollLocation  String   @default("")
+  timezone         String   @default("Asia/Kolkata")
+  weeklyOff        String   @default("")
+  workFromHomeRule String   @default("")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  branch Branch? @relation(fields: [branchId], references: [id], onDelete: Cascade)
+}
+
+model BranchGeofence {
+  id                       Int      @id @default(autoincrement())
+  branchId                 Int?
+  officeLatitude           String   @default("")
+  officeLongitude          String   @default("")
+  allowedRadius            Int      @default(250)
+  gpsAccuracyLimit         Int      @default(50)
+  allowRemoteCheckIn       Boolean  @default(true)
+  allowManagerOverride     Boolean  @default(true)
+  allowHrOverride          Boolean  @default(true)
+  fakeLocationDetection    Boolean  @default(true)
+  attendanceValidationRule String   @default("Inside radius or approved override")
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+
+  branch Branch? @relation(fields: [branchId], references: [id], onDelete: Cascade)
+}
+
+model BranchHolidayCalendar {
+  id           Int      @id @default(autoincrement())
+  branchId     Int?
+  calendarName String
+  holidayName  String   @default("")
+  holidayDate  String   @default("")
+  status       String   @default("Active")
+  createdAt    DateTime @default(now())
+
+  branch Branch? @relation(fields: [branchId], references: [id], onDelete: Cascade)
+}
+
+model BranchHistory {
+  id        Int      @id @default(autoincrement())
+  branchId  Int?
+  action    String
+  actor     String   @default("System")
+  notes     String   @default("")
+  createdAt DateTime @default(now())
+
+  branch Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+}
+
+model BranchNotification {
+  id        Int      @id @default(autoincrement())
+  branchId  Int?
+  title     String
+  message   String   @default("")
+  type      String   @default("Info")
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  branch Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+}
+
+model NotificationSetting {
+  id                       Int      @id @default(autoincrement())
+  enableAllNotifications   Boolean  @default(true)
+  quietHours               String   @default("22:00 - 07:00")
+  weekendNotifications     Boolean  @default(false)
+  holidayNotifications     Boolean  @default(false)
+  workingHourNotifications Boolean  @default(true)
+  notificationSound        Boolean  @default(true)
+  desktopNotification      Boolean  @default(true)
+  mobileNotification       Boolean  @default(true)
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+}
+
+model NotificationRule {
+  id              Int      @id @default(autoincrement())
+  ruleName        String   @unique
+  module          String
+  triggerEvent    String
+  channel         String
+  recipients      String   @default("")
+  recipientType   String   @default("Role")
+  recipientEmail  String   @default("")
+  recipientPhone  String   @default("")
+  messageTemplate String   @default("")
+  priority        String   @default("Medium")
+  delay           String   @default("0 minutes")
+  repeat          String   @default("Once")
+  status          String   @default("Active")
+  lastTriggered   String   @default("-")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model NotificationSchedule {
+  id               Int      @id @default(autoincrement())
+  notificationName String
+  frequency        String
+  scheduleTime     String
+  recipients       String   @default("")
+  status           String   @default("Active")
+  nextRun          String   @default("")
+  actions          String   @default("")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model NotificationChannel {
+  id             Int      @id @default(autoincrement())
+  name           String   @unique
+  enabled        Boolean  @default(true)
+  defaultSender  String   @default("")
+  priority       String   @default("Medium")
+  retryAttempts  Int      @default(1)
+  deliveryStatus String   @default("Healthy")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model NotificationAuditLog {
+  id        Int      @id @default(autoincrement())
+  action    String
+  actor     String   @default("System")
+  notes     String   @default("")
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id              Int      @id @default(autoincrement())
+  logId           String   @unique
+  userName        String
+  userRole        String   @default("")
+  module          String
+  actionType      String
+  description     String   @default("")
+  oldValue        String   @default("")
+  newValue        String   @default("")
+  ipAddress       String   @default("")
+  device          String   @default("")
+  browser         String   @default("")
+  location        String   @default("")
+  timestamp       String   @default("")
+  status          String   @default("Success")
+  severity        String   @default("Info")
+  relatedRecordId String   @default("")
+  activityTimeline String @default("")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model LoginHistory {
+  id        Int      @id @default(autoincrement())
+  userName  String
+  userRole  String   @default("")
+  action    String   @default("Login")
+  ipAddress String   @default("")
+  device    String   @default("")
+  browser   String   @default("")
+  status    String   @default("Success")
+  createdAt DateTime @default(now())
+}
+
+model UserActivityLog {
+  id          Int      @id @default(autoincrement())
+  userName    String
+  userRole    String   @default("")
+  module      String
+  actionType  String
+  description String   @default("")
+  ipAddress   String   @default("")
+  device      String   @default("")
+  browser     String   @default("")
+  status      String   @default("Success")
+  createdAt   DateTime @default(now())
+}
+
+model AdminActionLog {
+  id          Int      @id @default(autoincrement())
+  adminName   String
+  module      String
+  actionType  String
+  description String   @default("")
+  oldValue    String   @default("")
+  newValue    String   @default("")
+  ipAddress   String   @default("")
+  status      String   @default("Success")
+  createdAt   DateTime @default(now())
+}
+
+model SecurityAlert {
+  id        Int      @id @default(autoincrement())
+  alertType String
+  userName  String   @default("")
+  ipAddress String   @default("")
+  severity  String   @default("Medium")
+  status    String   @default("Open")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ExportLog {
+  id          Int      @id @default(autoincrement())
+  exportType  String
+  module      String
+  exportedBy  String
+  format      String   @default("csv")
+  ipAddress   String   @default("")
+  device      String   @default("")
+  status      String   @default("Success")
+  createdAt   DateTime @default(now())
+}
+
+model PermissionChangeLog {
+  id            Int      @id @default(autoincrement())
+  changedBy     String
+  roleName      String   @default("")
+  permissionKey String   @default("")
+  oldValue      String   @default("")
+  newValue      String   @default("")
+  ipAddress     String   @default("")
+  status        String   @default("Success")
+  createdAt     DateTime @default(now())
+}
+
+model AuditNotification {
+  id        Int      @id @default(autoincrement())
+  title     String
+  message   String   @default("")
+  type      String   @default("Audit")
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model HomepageConfig {
+  id              Int      @id @default(autoincrement())
+  defaultHomepage String   @default("/")
+  layout          String   @default("grid")
+  columns         Int      @default(5)
+  density         String   @default("comfortable")
+  updatedAt       DateTime @updatedAt
+  createdAt       DateTime @default(now())
+}
+
+model HomepageCard {
+  id             Int      @id @default(autoincrement())
+  moduleKey      String   @unique
+  title          String
+  description    String   @default("")
+  icon           String   @default("LayoutDashboard")
+  route          String   @default("/")
+  displayOrder   Int      @default(1)
+  enabled        Boolean  @default(true)
+  featured       Boolean  @default(false)
+  roleVisibility String   @default("")
+  quickActions   String   @default("")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model HomepageLayout {
+  id          Int      @id @default(autoincrement())
+  roleName    String
+  layoutName  String   @default("Default")
+  cardOrder   String   @default("")
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model HomepageRole {
+  id        Int      @id @default(autoincrement())
+  roleName  String
+  moduleKey String
+  canView   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([roleName, moduleKey])
+}
+
+model HomepageAudit {
+  id        Int      @id @default(autoincrement())
+  action    String
+  actor     String   @default("System")
+  notes     String   @default("")
+  createdAt DateTime @default(now())
+}
+
+model InboxMessage {
+  id             Int              @id @default(autoincrement())
+  messageId      String           @unique
+  title          String
+  senderName     String
+  senderRole     String           @default("")
+  message        String           @default("")
+  messagePreview String           @default("")
+  module         String           @default("")
+  category       String           @default("System Messages")
+  priority       String           @default("Medium")
+  status         String           @default("Unread")
+  relatedUrl     String           @default("")
+  archivedAt     DateTime?
+  deletedAt      DateTime?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  recipients     InboxRecipient[]
+  replies        InboxReply[]
+  history        InboxHistory[]
+}
+
+model InboxRecipient {
+  id             Int          @id @default(autoincrement())
+  inboxMessageId Int
+  recipientName  String       @default("")
+  recipientEmail String       @default("")
+  status         String       @default("Unread")
+  readAt         DateTime?
+  archivedAt     DateTime?
+  deletedAt      DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  inboxMessage   InboxMessage @relation(fields: [inboxMessageId], references: [id], onDelete: Cascade)
+}
+
+model InboxReply {
+  id             Int          @id @default(autoincrement())
+  inboxMessageId Int
+  author         String
+  message        String
+  createdAt      DateTime     @default(now())
+  inboxMessage   InboxMessage @relation(fields: [inboxMessageId], references: [id], onDelete: Cascade)
+}
+
+model InboxHistory {
+  id             Int          @id @default(autoincrement())
+  inboxMessageId Int
+  action         String
+  actor          String       @default("System")
+  notes          String       @default("")
+  createdAt      DateTime     @default(now())
+  inboxMessage   InboxMessage @relation(fields: [inboxMessageId], references: [id], onDelete: Cascade)
+}
+
+model ChatConversation {
+  id           Int               @id @default(autoincrement())
+  title        String
+  category     String            @default("Team Chat")
+  status       String            @default("Active")
+  online       Boolean           @default(false)
+  archivedAt   DateTime?
+  deletedAt    DateTime?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  participants ChatParticipant[]
+  messages     ChatMessage[]
+  history      ChatHistory[]
+}
+
+model ChatParticipant {
+  id             Int              @id @default(autoincrement())
+  conversationId Int
+  name           String
+  email          String           @default("")
+  role           String           @default("Employee")
+  online         Boolean          @default(false)
+  lastSeenAt     DateTime?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  conversation   ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+}
+
+model ChatMessage {
+  id             Int               @id @default(autoincrement())
+  conversationId Int
+  senderName     String
+  senderEmail    String            @default("")
+  message        String
+  direction      String            @default("incoming")
+  status         String            @default("Unread")
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  conversation   ChatConversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  attachments    ChatAttachment[]
+  readReceipts   ChatReadReceipt[]
+}
+
+model ChatAttachment {
+  id          Int         @id @default(autoincrement())
+  messageId   Int
+  fileName    String
+  fileType    String      @default("placeholder")
+  fileUrl     String      @default("")
+  createdAt   DateTime    @default(now())
+  chatMessage ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+}
+
+model ChatReadReceipt {
+  id          Int         @id @default(autoincrement())
+  messageId   Int
+  readerName  String
+  readerEmail String      @default("")
+  status      String      @default("Unread")
+  readAt      DateTime?
+  createdAt   DateTime    @default(now())
+  chatMessage ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+}
+
+model ChatHistory {
+  id             Int              @id @default(autoincrement())
+  conversationId Int
+  action         String
+  actor          String           @default("System")
+  notes          String           @default("")
+  createdAt      DateTime         @default(now())
+  conversation   ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+}
+
+model AIConversation {
+  id         Int         @id @default(autoincrement())
+  title      String      @default("New chat")
+  ownerEmail String      @default("")
+  ownerName  String      @default("")
+  pinned     Boolean     @default(false)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  messages   AIMessage[]
+}
+
+model AIMessage {
+  id             Int            @id @default(autoincrement())
+  conversationId Int
+  role           String
+  content        String
+  createdAt      DateTime       @default(now())
+  conversation   AIConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+}
+
+model AIPromptHistory {
+  id        Int      @id @default(autoincrement())
+  prompt    String
+  response  String   @default("")
+  userEmail String   @default("")
+  userName  String   @default("")
+  createdAt DateTime @default(now())
+}
+
+model AIFavoritePrompt {
+  id        Int      @id @default(autoincrement())
+  title     String
+  prompt    String
+  userEmail String   @default("")
+  pinned    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model UserThemeSetting {
+  id          Int      @id @default(autoincrement())
+  userEmail   String   @unique
+  userName    String   @default("")
+  mode        String   @default("light")
+  accentColor String   @default("blue")
+  layoutMode  String   @default("comfortable")
+  layoutWidth String   @default("full")
+  fontSize    String   @default("medium")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ThemePreference {
+  id              Int      @id @default(autoincrement())
+  userEmail       String
+  preferenceKey   String
+  preferenceValue String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@unique([userEmail, preferenceKey])
+}
+
+model ThemeHistory {
+  id            Int      @id @default(autoincrement())
+  userEmail     String   @default("")
+  userName      String   @default("")
+  action        String
+  previousValue String   @default("")
+  newValue      String   @default("")
+  createdAt     DateTime @default(now())
+}

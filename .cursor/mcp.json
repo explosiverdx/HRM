@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "jetro": {
+      "type": "stdio",
+      "command": "C:\\Users\\HP\\.jetro\\runtime\\node-win32-x64.exe",
+      "args": [
+        "C:\\Users\\HP\\.jetro\\mcp-server\\index.js"
+      ],
+      "env": {
+        "JET_WORKSPACE": "c:\\Users\\HP\\Desktop\\hrm",
+        "JET_API_URL": "https://api.jetro.ai",
+        "PATH": "C:\\Users\\HP\\.jetro\\runtime;C:\\Python314\\Scripts\\;C:\\Python314\\;C:\\WINDOWS\\system32;C:\\WINDOWS;C:\\WINDOWS\\System32\\Wbem;C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\;C:\\WINDOWS\\System32\\OpenSSH\\;C:\\Program Files\\Git\\cmd;C:\\ProgramData\\chocolatey\\bin;C:\\Program Files\\nodejs\\;;C:\\Program Files\\Docker\\Docker\\resources\\bin;C:\\Users\\HP\\AppData\\Local\\Microsoft\\WindowsApps;C:\\Users\\HP\\AppData\\Local\\Programs\\Microsoft VS Code\\bin;C:\\Users\\HP\\AppData\\Roaming\\npm;C:\\Program Files\\PostgreSQL\\18\\bin;"
+      }
+    }
+  }
+}
